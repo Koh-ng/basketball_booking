@@ -3,11 +3,7 @@ import type { EventWithVotes } from "./events";
 import { formatDateVN, voteDeadlineLabel } from "./dates";
 import type { HostProfile } from "./hostProfiles";
 import { formatVND, perPersonAmount } from "./money";
-import { VENUE } from "./venue";
-
-function appUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? "";
-}
+import { APP_URL, VENUE } from "./venue";
 
 /** "10:00" -> "10h", "10:30" -> "10h30" */
 function formatHourVN(time: string): string {
@@ -45,7 +41,7 @@ export function voteReminderMessage(data: EventWithVotes): string {
     `🏀 BÓNG RỔ CHỦ NHẬT — ${formatDateVN(event.eventDate)}, ${event.startTime}–${event.endTime}`,
     `📍 ${VENUE.name}: ${VENUE.mapsUrl}`,
     ``,
-    `Anh em vào vote để chốt sân nhé: ${appUrl()}`,
+    `Anh em vào vote để chốt sân nhé: ${APP_URL}`,
     `🔒 Vote khoá lúc ${voteDeadlineLabel(event.eventDate)} — sau đó vote đi mà không đi thì vẫn tính tiền. Ai đi được hoặc đổi ý sau giờ đó thì nhắn lên group nhé.`,
     ``,
     `✅ Đã chốt đi (${headCount}): ${going.join(", ") || "chưa có ai"}`,
@@ -158,10 +154,8 @@ export function paymentReminderMessage(
     lines.push(
       ``,
       `Chuyển khoản: ${host.bankCode} ${host.bankAccountNo} (${host.bankAccountName})`,
+      `Quét mã QR trên app: ${APP_URL}/events/${event.id}`,
     );
-  }
-  if (host?.bankAccountNo) {
-    lines.push(`Quét mã QR trên app: ${appUrl()}`);
   }
   if (unpaid.length > 0) {
     lines.push(``, `⏳ Chưa chuyển (${unpaid.length}): ${unpaid.join(", ")}`);

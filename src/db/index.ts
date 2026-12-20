@@ -13,7 +13,7 @@ const pool =
   globalThis.__dbPool ??
   new Pool({
     connectionString: process.env.DATABASE_URL,
-    max: 3,
+    max: 5,
   });
 globalThis.__dbPool = pool;
 

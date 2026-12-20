@@ -1,11 +1,7 @@
 import type { Event } from "@/db/schema";
-import { VENUE } from "./venue";
+import { APP_URL, VENUE } from "./venue";
 
 const TITLE = "🏀 Bóng rổ Chủ nhật";
-
-function appUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? "";
-}
 
 /** "2026-07-26" + "10:00" (giờ VN) -> "20260726T030000Z" (UTC) */
 function toUtcStamp(isoDate: string, timeHM: string): string {
@@ -23,7 +19,7 @@ export function googleCalendarUrl(ev: Event): string {
     text: TITLE,
     dates: `${toUtcStamp(ev.eventDate, ev.startTime)}/${toUtcStamp(ev.eventDate, ev.endTime)}`,
     location: `${VENUE.name}, ${VENUE.address}`,
-    details: `Vote & chia tiền sân: ${appUrl()}\nBản đồ: ${VENUE.mapsUrl}`,
+    details: `Vote & chia tiền sân: ${APP_URL}/events/${ev.id}\nBản đồ: ${VENUE.mapsUrl}`,
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }

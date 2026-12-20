@@ -35,7 +35,8 @@ npm run dev                   # mở http://localhost:3000
    | `GMAIL_USER` | địa chỉ Gmail dùng để gửi email nhắc (bỏ trống nếu chưa cần email) |
    | `GMAIL_APP_PASSWORD` | mật khẩu ứng dụng 16 ký tự — xem cách tạo bên dưới |
    | `ADMIN_EMAIL` | email của bạn để nhận nhắc nhở |
-   | `NEXT_PUBLIC_APP_URL` | URL app sau khi deploy, VD `https://bongro.vercel.app` |
+
+   Link app chèn trong tin nhắn/email lấy từ `APP_URL` trong `src/lib/venue.ts` (hiện là `https://basketball-lsts.vercel.app`) — đổi domain thì sửa ở đó.
 
    > 💌 Gửi email qua Gmail SMTP — miễn phí, gửi được tới bất kỳ ai, không
    > cần mua domain hay verify gì cả (khác Resend/SendGrid vốn chặn gửi tới

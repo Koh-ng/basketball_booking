@@ -9,7 +9,6 @@ import {
 } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/calendar";
 import {
-  ensureMonthEvents,
   getEventVotes,
   getFutureEvents,
   getLatestPastEvent,
@@ -69,22 +68,22 @@ function AttendanceList({ data }: { data: EventWithVotes }) {
 }
 
 export default async function HomePage() {
-  await ensureMonthEvents();
   const [upcoming, pastEvent, me] = await Promise.all([
     getUpcomingEvent(),
     getLatestPastEvent(),
     getCurrentMember(),
   ]);
 
-  const upcomingData = upcoming ? await getEventVotes(upcoming) : null;
+  const [upcomingData, laterEvents] = upcoming
+    ? await Promise.all([
+        getEventVotes(upcoming),
+        getFutureEvents(upcoming.eventDate),
+      ])
+    : [null, []];
   const myRow = me
     ? (upcomingData?.rows.find((r) => r.member.id === me.id) ?? null)
     : null;
-  const futureEvents = upcoming
-    ? (await getFutureEvents(upcoming.eventDate)).filter(
-        (e) => e.status === "open",
-      )
-    : [];
+  const futureEvents = laterEvents.filter((e) => e.status === "open");
   const upcomingLock = upcomingData ? voteLockState(upcomingData.event) : null;
   // Buổi vừa rồi đã chốt tiền -> dẫn sang trang buổi đó để quét QR
   const payableEvent =
