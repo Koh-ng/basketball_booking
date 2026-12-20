@@ -30,12 +30,20 @@ export default async function EventDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const event = await getEventById(Number(id));
+  const [event, me, settings] = await Promise.all([
+    getEventById(Number(id)),
+    getCurrentMember(),
+    getSettings(),
+  ]);
   if (!event) notFound();
 
-  const [data, me] = await Promise.all([
+  // Buổi đã chốt tiền -> hiện QR chuyển khoản ngay tại trang này
+  const payable =
+    (event.status === "settled" || event.status === "completed") &&
+    event.totalCost != null;
+  const [data, host] = await Promise.all([
     getEventVotes(event),
-    getCurrentMember(),
+    payable ? getEffectiveHost(event.hostId, settings.defaultHostId) : null,
   ]);
   const going = data.rows.filter((r) => r.going === true);
   const myRow = me ? (data.rows.find((r) => r.member.id === me.id) ?? null) : null;
@@ -46,15 +54,9 @@ export default async function EventDetailPage({
   const votable = event.status === "open" && !isEventFinished(event);
   const lock = voteLockState(event);
 
-  // Buổi đã chốt tiền -> hiện QR chuyển khoản ngay tại trang này
-  const payable =
-    (event.status === "settled" || event.status === "completed") &&
-    event.totalCost != null;
   let paymentRows: PaymentRowClient[] = [];
   let bankLine: string | null = null;
   if (payable) {
-    const settings = await getSettings();
-    const host = await getEffectiveHost(event.hostId, settings.defaultHostId);
     const bank = host ? bankInfoFromHost(host) : null;
     bankLine = bank
       ? `CK: ${bank.bankCode} ${bank.accountNo} (${bank.accountName})`

@@ -113,6 +113,16 @@ export async function getUpcomingEvent(): Promise<Event | null> {
     .where(eq(events.eventDate, date))
     .limit(1);
   const ev = rows[0] ?? null;
+  // Cron tạo sẵn buổi mỗi sáng; chỉ ghi DB khi lỡ thiếu (VD cron chưa chạy).
+  if (!ev) {
+    await ensureMonthEvents();
+    const created = await db
+      .select()
+      .from(events)
+      .where(eq(events.eventDate, date))
+      .limit(1);
+    return created[0] ?? null;
+  }
   // Buổi hôm nay đã đá xong -> buổi sắp tới là Chủ nhật tuần sau
   if (ev && isEventFinished(ev)) {
     const nextDate = addDays(date, 7);

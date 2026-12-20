@@ -4,7 +4,7 @@ import { sendAdminEmail, type SendEmailResult } from "@/lib/email";
 import {
   autoCancelEvent,
   deleteOldCancelledEvents,
-  ensureUpcomingEvent,
+  ensureMonthEvents,
   getEventVotes,
   getLatestPastEvent,
   getUpcomingEvent,
@@ -21,6 +21,7 @@ import {
   voteReminderMessage,
 } from "@/lib/messages";
 import { getSettings } from "@/lib/settings";
+import { APP_URL } from "@/lib/venue";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ function emailStatus(result: SendEmailResult): string {
 /**
  * Cron chạy MỖI NGÀY lúc 01:00 UTC = 8:00 sáng VN (vercel.json).
  * Tự quyết định việc theo thứ trong tuần (giờ VN):
- *  - Hàng ngày: đảm bảo tồn tại buổi cho Chủ nhật sắp tới
+ *  - Hàng ngày: tạo sẵn các buổi Chủ nhật còn lại trong tháng
  *  - Hàng ngày: xoá vĩnh viễn các buổi đã hủy quá 30 ngày
  *  - Thứ 5: email nhắc admin biết giữ sân hay hủy sân nếu chưa đủ người
  *  - Thứ 6: email nhắc admin đăng tin vote + book sân
@@ -52,13 +53,13 @@ export async function GET(req: NextRequest) {
       ? Number(simulate)
       : vnWeekday();
 
-  await ensureUpcomingEvent();
+  await ensureMonthEvents();
   const deletedCount = await deleteOldCancelledEvents();
 
   const settings = await getSettings();
   const adminEmail = settings.adminEmail || process.env.ADMIN_EMAIL || "";
   const actions: string[] = [
-    "ensured upcoming event",
+    "ensured month events",
     `deleted ${deletedCount} old cancelled event(s)`,
   ];
 
@@ -131,7 +132,7 @@ export async function GET(req: NextRequest) {
           [
             `Buổi ${event.eventDate} chỉ có ${data.headCount} người chốt đi (tối thiểu ${MIN_PLAYERS}) nên app đã tự hủy.`,
             ``,
-            `Nếu vẫn muốn chơi, vào trang Quản lý bấm "Mở lại buổi" nhé: ${process.env.NEXT_PUBLIC_APP_URL ?? ""}/admin`,
+            `Nếu vẫn muốn chơi, vào trang Quản lý bấm "Mở lại buổi" nhé: ${APP_URL}/admin`,
           ].join("\n"),
         );
         actions.push(
@@ -201,7 +202,7 @@ export async function GET(req: NextRequest) {
         sections.push(
           [
             `⏳ Buổi ${pastEvent.eventDate} đã đá xong nhưng chưa nhập tổng chi phí để chia tiền.`,
-            `Vào trang Quản lý nhập tổng chi để bắt đầu thu tiền nhé: ${process.env.NEXT_PUBLIC_APP_URL ?? ""}/admin`,
+            `Vào trang Quản lý nhập tổng chi để bắt đầu thu tiền nhé: ${APP_URL}/admin`,
           ].join("\n"),
         );
       }

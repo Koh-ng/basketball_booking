@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Event } from "@/db/schema";
 import { formatDateVN, formatMonthVN } from "@/lib/dates";
 import {
-  ensureMonthEvents,
   isEventFinished,
   listEventsSummary,
 } from "@/lib/events";
@@ -95,8 +94,6 @@ function MonthGroups({
 }
 
 export default async function HistoryPage() {
-  await ensureMonthEvents();
-
   const rows = await listEventsSummary();
 
   // Tính theo giờ thực tế VN: buổi hôm nay đã quá giờ kết thúc là "đã qua"
