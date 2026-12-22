@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CollapsibleSection } from "@/components/CollapsibleSection";
 
 export const metadata = {
@@ -146,6 +147,16 @@ export default function GuidePage() {
           </p>
         </div>
       </CollapsibleSection>
+
+      <Link
+        href="/rules"
+        className="flex w-full items-center justify-between rounded-xl border border-ink/8 bg-ink/2 px-3 py-2.5 text-[12.5px] font-bold text-ink/65 transition hover:bg-ink/4"
+      >
+        <span>📜 Luật của hội</span>
+        <span aria-hidden="true" className="text-ink/40">
+          ›
+        </span>
+      </Link>
 
       <p className="mt-3.5 text-center text-[12.5px] font-semibold text-ink/45">
         Có thắc mắc gì cứ hỏi trong group nhé 🏀

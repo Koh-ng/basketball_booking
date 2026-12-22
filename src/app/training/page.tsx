@@ -1,0 +1,18 @@
+import { Suspense } from "react";
+import { TrainingFromUrl, TrainingTabs } from "@/components/training/TrainingTabs";
+
+export const metadata = {
+  title: "Training — Bóng Rổ Chủ Nhật",
+  description: "Luật cơ bản, cách chơi từng vị trí, bài tập và sơ đồ 2vs2, 3vs3, 4vs4",
+};
+
+export default function TrainingPage() {
+  return (
+    <div>
+      <h1 className="text-[20px] font-extrabold text-ink">🎯 Training</h1>
+      <Suspense fallback={<TrainingTabs />}>
+        <TrainingFromUrl />
+      </Suspense>
+    </div>
+  );
+}
