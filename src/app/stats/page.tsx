@@ -1,10 +1,7 @@
-import { db } from "@/db";
-import { events, members, votes } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { connection } from "next/server";
+import { getStatsData } from "@/lib/cached";
 import { isEventFinished } from "@/lib/events";
 import { formatDateVN, toVnDateString } from "@/lib/dates";
-
-export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Thống kê — Bóng Rổ Chủ Nhật",
@@ -14,18 +11,15 @@ export const metadata = {
 const INACTIVE_THRESHOLD_SESSIONS = 4;
 
 export default async function StatsPage() {
-  const [allEvents, allVotes, allMembers] = await Promise.all([
-    db.select().from(events),
-    db.select().from(votes).where(eq(votes.going, true)),
-    db.select().from(members),
-  ]);
+  await connection();
+  const { allEvents, goingVotes, allMembers } = await getStatsData();
 
   // Chỉ tính các buổi đã diễn ra xong và không bị hủy
   const finished = allEvents
     .filter((e) => e.status !== "cancelled" && isEventFinished(e))
     .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
   const finishedIds = new Set(finished.map((e) => e.id));
-  const playedVotes = allVotes.filter((v) => finishedIds.has(v.eventId));
+  const playedVotes = goingVotes.filter((v) => finishedIds.has(v.eventId));
 
   const perMember = new Map<number, { sessions: number }>();
   const lastPlayedByMember = new Map<number, string>();
@@ -47,7 +41,7 @@ export default async function StatsPage() {
     .filter((m) => m.active)
     .map((m) => {
       const entry = perMember.get(m.id) ?? { sessions: 0 };
-      const joinedDate = toVnDateString(m.createdAt);
+      const joinedDate = toVnDateString(new Date(m.createdAt));
       // Chỉ tính các buổi từ lúc thành viên tham gia nhóm trở đi.
       const eligible = finished.filter((e) => e.eventDate >= joinedDate);
       const lastPlayed = lastPlayedByMember.get(m.id) ?? null;

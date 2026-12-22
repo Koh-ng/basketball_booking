@@ -2,25 +2,17 @@ import { LoginPrompt } from "@/components/LoginPrompt";
 import { VoteLockNotice } from "@/components/VoteLockNotice";
 import { VotePanel } from "@/components/VotePanel";
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   formatDateShort,
   formatDateVN,
   voteDeadlineLabel,
 } from "@/lib/dates";
 import { googleCalendarUrl } from "@/lib/calendar";
-import {
-  getEventVotes,
-  getFutureEvents,
-  getLatestPastEvent,
-  getUpcomingEvent,
-  voteLockState,
-  type EventWithVotes,
-} from "@/lib/events";
-import { getCurrentMember } from "@/lib/memberAuth";
+import { getHomeData, getViewer } from "@/lib/cached";
+import { voteLockState, type EventWithVotes } from "@/lib/events";
 import { formatVND } from "@/lib/money";
 import { VENUE } from "@/lib/venue";
-
-export const dynamic = "force-dynamic";
 
 function AttendanceList({ data }: { data: EventWithVotes }) {
   const going = data.rows.filter((r) => r.going === true);
@@ -68,22 +60,13 @@ function AttendanceList({ data }: { data: EventWithVotes }) {
 }
 
 export default async function HomePage() {
-  const [upcoming, pastEvent, me] = await Promise.all([
-    getUpcomingEvent(),
-    getLatestPastEvent(),
-    getCurrentMember(),
-  ]);
-
-  const [upcomingData, laterEvents] = upcoming
-    ? await Promise.all([
-        getEventVotes(upcoming),
-        getFutureEvents(upcoming.eventDate),
-      ])
-    : [null, []];
+  await connection();
+  const [{ upcoming: upcomingData, later, past: pastEvent }, me] =
+    await Promise.all([getHomeData(), getViewer()]);
   const myRow = me
     ? (upcomingData?.rows.find((r) => r.member.id === me.id) ?? null)
     : null;
-  const futureEvents = laterEvents.filter((e) => e.status === "open");
+  const futureEvents = later.filter((e) => e.status === "open");
   const upcomingLock = upcomingData ? voteLockState(upcomingData.event) : null;
   // Buổi vừa rồi đã chốt tiền -> dẫn sang trang buổi đó để quét QR
   const payableEvent =

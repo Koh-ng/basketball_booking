@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
-import { cache } from "react";
 import { db } from "@/db";
 import { members, type Member } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -62,18 +61,21 @@ export async function clearMemberCookie() {
   store.delete(COOKIE_NAME);
 }
 
-/**
- * Thành viên đang đăng nhập trên thiết bị này (đọc từ cookie đã ký), null nếu
- * chưa. `cache` gộp các lần gọi trong cùng 1 request (layout + page) thành 1
- * query.
- */
-export const getCurrentMember = cache(async (): Promise<Member | null> => {
+/** Id thành viên trong cookie đã ký, null nếu chưa đăng nhập / cookie sai. */
+export async function readMemberId(): Promise<number | null> {
   const store = await cookies();
   const raw = store.get(COOKIE_NAME)?.value;
   if (!raw) return null;
   const [idStr, token] = raw.split(".");
   const id = Number(idStr);
   if (!id || !token || token !== signMemberId(id)) return null;
+  return id;
+}
+
+/** Thành viên đang đăng nhập trên thiết bị này, null nếu chưa. */
+export async function getCurrentMember(): Promise<Member | null> {
+  const id = await readMemberId();
+  if (!id) return null;
   const rows = await db.select().from(members).where(eq(members.id, id)).limit(1);
   return rows[0] ?? null;
-});
+}

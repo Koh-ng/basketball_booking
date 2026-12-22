@@ -1,12 +1,10 @@
 import { redirect } from "next/navigation";
-import { getCurrentMember } from "@/lib/memberAuth";
+import { getViewer } from "@/lib/cached";
 import { memberLogoutAction } from "../memberActions";
 import { ChangePinForm } from "./ChangePinForm";
 
-export const dynamic = "force-dynamic";
-
 export default async function AccountPage() {
-  const me = await getCurrentMember();
+  const me = await getViewer();
   if (!me) redirect("/login?next=/account");
 
   return (
@@ -15,7 +13,7 @@ export default async function AccountPage() {
         👤 Tài khoản của {me.name}
       </h1>
 
-      {me.pinHash === null && (
+      {me.usesDefaultPin && (
         <p className="mb-3.5 text-[12.5px] font-semibold text-amber">
           Bạn đang dùng mã PIN mặc định (123456) — đổi ở dưới nếu muốn cho
           chắc.

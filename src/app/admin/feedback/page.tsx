@@ -9,8 +9,6 @@ import {
 } from "@/lib/feedback";
 import { toggleFeedbackStatusAction } from "../actions";
 
-export const dynamic = "force-dynamic";
-
 export default async function AdminFeedbackPage() {
   await requireAdmin();
   const rows = await listFeedback();

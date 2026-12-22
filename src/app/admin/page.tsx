@@ -1,8 +1,8 @@
 import Link from "next/link";
+import type { Event } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { formatDateShort, formatDateVN } from "@/lib/dates";
 import {
-  ensureUpcomingEvent,
   getEventVotes,
   getLatestPastEvent,
   getOutstandingDebts,
@@ -15,23 +15,20 @@ import { getSettings } from "@/lib/settings";
 import { EventAdminPanel } from "./EventAdminPanel";
 import { logoutAction } from "./actions";
 
-export const dynamic = "force-dynamic";
-
 export default async function AdminPage() {
   await requireAdmin();
-  await ensureUpcomingEvent();
 
-  const [upcoming, pastEvent, settings, hosts, newFeedbackCount] =
+  const withVotes = (event: Event | null) =>
+    event ? getEventVotes(event) : null;
+  const [upcomingData, pastData, settings, hosts, newFeedbackCount, debts] =
     await Promise.all([
-      getUpcomingEvent(),
-      getLatestPastEvent(),
+      getUpcomingEvent().then(withVotes),
+      getLatestPastEvent().then(withVotes),
       getSettings(),
       listHostProfiles(),
       countNewFeedback(),
+      getOutstandingDebts(),
     ]);
-  const upcomingData = upcoming ? await getEventVotes(upcoming) : null;
-  const pastData = pastEvent ? await getEventVotes(pastEvent) : null;
-  const debts = await getOutstandingDebts();
 
   return (
     <div>

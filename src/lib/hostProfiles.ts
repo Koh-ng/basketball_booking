@@ -23,7 +23,9 @@ export async function getHostProfile(
   return rows[0] ?? null;
 }
 
-export function bankInfoFromHost(h: HostProfile): BankInfo | null {
+export function bankInfoFromHost(
+  h: Pick<HostProfile, "bankCode" | "bankAccountNo" | "bankAccountName">,
+): BankInfo | null {
   if (!h.bankCode || !h.bankAccountNo) return null;
   return {
     bankCode: h.bankCode,

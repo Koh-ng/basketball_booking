@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { members } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { expirePublicData } from "@/lib/cached";
 import {
   clearMemberCookie,
   getCurrentMember,
@@ -61,6 +62,7 @@ export async function changeMemberPinAction(
   }
 
   await setMemberPin(member.id, newPin);
+  expirePublicData();
   revalidatePath("/account");
   return { ok: true };
 }
@@ -80,6 +82,7 @@ export async function markTransferredAction(formData: FormData) {
   }
 
   await markTransferred(event.id, member.id);
+  expirePublicData();
   revalidatePath(`/events/${event.id}`);
   revalidatePath(`/admin/events/${event.id}`);
 }

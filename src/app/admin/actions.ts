@@ -11,6 +11,7 @@ import {
   setAdminCookie,
   verifyPin,
 } from "@/lib/auth";
+import { expirePublicData } from "@/lib/cached";
 import { castVote, setPaid } from "@/lib/events";
 import type { FeedbackStatus } from "@/lib/feedback";
 import { MAX_HOST_PROFILES } from "@/lib/hostProfiles";
@@ -26,6 +27,7 @@ const EVENT_STATUSES: readonly EventStatus[] = [
 ];
 
 function revalidateAll(eventId?: number) {
+  expirePublicData();
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/history");
@@ -285,6 +287,7 @@ export async function resetMemberPinAction(formData: FormData) {
   const memberId = Number(formData.get("memberId"));
   if (!memberId) return;
   await resetMemberPin(memberId);
+  expirePublicData();
   revalidatePath("/admin/members");
 }
 

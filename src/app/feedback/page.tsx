@@ -1,10 +1,8 @@
-import { getCurrentMember } from "@/lib/memberAuth";
+import { getViewer } from "@/lib/cached";
 import { FeedbackForm } from "./FeedbackForm";
 
-export const dynamic = "force-dynamic";
-
 export default async function FeedbackPage() {
-  const me = await getCurrentMember();
+  const me = await getViewer();
 
   return (
     <div>

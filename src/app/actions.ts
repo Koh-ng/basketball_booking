@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { expirePublicData } from "@/lib/cached";
 import { castVote, getEventById, voteLockState } from "@/lib/events";
 import { getCurrentMember } from "@/lib/memberAuth";
 
@@ -31,6 +32,7 @@ export async function voteAction(
       ? guestNames.trim().slice(0, 200) || null
       : null;
   await castVote(eventId, memberId, going, safeGuests, safeNames);
+  expirePublicData();
   revalidatePath("/");
   revalidatePath(`/events/${eventId}`);
   return { ok: true };

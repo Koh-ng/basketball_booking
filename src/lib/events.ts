@@ -1,6 +1,13 @@
 import { db } from "@/db";
-import { events, members, votes, type Event, type Member } from "@/db/schema";
-import { and, desc, eq, gt, lt, lte, or, sql } from "drizzle-orm";
+import {
+  events,
+  members,
+  votes,
+  type Event,
+  type Member,
+  type Vote,
+} from "@/db/schema";
+import { and, desc, eq, inArray, lt, lte, sql } from "drizzle-orm";
 import {
   addDays,
   isPastVoteDeadline,
@@ -15,8 +22,11 @@ import { perPersonAmount } from "./money";
 /** Dưới số người này thì thứ 7 tự hủy buổi Chủ nhật. */
 export const MIN_PLAYERS = 8;
 
+/** Phần thông tin thành viên đủ để hiển thị — không kéo theo pinHash. */
+export type MemberInfo = Pick<Member, "id" | "name" | "active">;
+
 export type VoteRow = {
-  member: Member;
+  member: MemberInfo;
   going: boolean | null; // null = chưa vote
   guests: number; // số khách đi kèm
   guestNames: string | null; // tên khách (không bắt buộc)
@@ -31,14 +41,6 @@ export type EventWithVotes = {
   guestCount: number; // tổng số khách đi kèm
   headCount: number; // goingCount + guestCount
 };
-
-/** Đảm bảo luôn tồn tại buổi cho Chủ nhật sắp tới (idempotent). */
-export async function ensureUpcomingEvent(): Promise<void> {
-  await db
-    .insert(events)
-    .values({ eventDate: upcomingSunday() })
-    .onConflictDoNothing({ target: events.eventDate });
-}
 
 /** Đảm bảo tồn tại buổi cho mọi Chủ nhật còn lại trong tháng (idempotent). */
 export async function ensureMonthEvents(): Promise<void> {
@@ -156,22 +158,53 @@ export async function getEventById(id: number): Promise<Event | null> {
   return rows[0] ?? null;
 }
 
+const voteColumns = {
+  eventId: votes.eventId,
+  memberId: votes.memberId,
+  going: votes.going,
+  guests: votes.guests,
+  guestNames: votes.guestNames,
+  transferred: votes.transferred,
+  paid: votes.paid,
+};
+
+type EventVote = Pick<Vote, keyof typeof voteColumns>;
+
+function selectMembers(): Promise<MemberInfo[]> {
+  return db
+    .select({ id: members.id, name: members.name, active: members.active })
+    .from(members)
+    .orderBy(members.name);
+}
+
+export async function selectEventVotes(eventId: number): Promise<EventVote[]> {
+  return db.select(voteColumns).from(votes).where(eq(votes.eventId, eventId));
+}
+
+export async function getEventVotes(event: Event): Promise<EventWithVotes> {
+  const [allMembers, eventVotes] = await Promise.all([
+    selectMembers(),
+    selectEventVotes(event.id),
+  ]);
+  return buildEventVotes(event, allMembers, eventVotes);
+}
+
 /**
  * Ghép danh sách thành viên active với vote của họ cho 1 buổi.
  * Thành viên đã nghỉ (inactive) vẫn hiện nếu họ có vote trong buổi đó.
  */
-export async function getEventVotes(event: Event): Promise<EventWithVotes> {
-  const [allMembers, eventVotes] = await Promise.all([
-    db.select().from(members).orderBy(members.name),
-    db.select().from(votes).where(eq(votes.eventId, event.id)),
-  ]);
+export function buildEventVotes(
+  event: Event,
+  allMembers: MemberInfo[],
+  eventVotes: EventVote[],
+): EventWithVotes {
   const voteByMember = new Map(eventVotes.map((v) => [v.memberId, v]));
   const rows: VoteRow[] = allMembers
     .filter((m) => m.active || voteByMember.has(m.id))
     .map((m) => {
       const v = voteByMember.get(m.id);
       return {
-        member: m,
+        member: { id: m.id, name: m.name, active: m.active },
         going: v ? v.going : null,
         guests: v?.going ? v.guests : 0,
         guestNames: v?.going ? v.guestNames : null,
@@ -206,17 +239,8 @@ export async function castVote(
     });
 }
 
-/** Các buổi sau buổi sắp tới (để vote trước), sắp theo ngày tăng dần. */
-export async function getFutureEvents(afterDate: string): Promise<Event[]> {
-  return db
-    .select()
-    .from(events)
-    .where(gt(events.eventDate, afterDate))
-    .orderBy(events.eventDate);
-}
-
 export type MemberDebt = {
-  member: Member;
+  member: MemberInfo;
   total: number;
   items: { eventId: number; eventDate: string; amount: number }[];
 };
@@ -225,15 +249,21 @@ export type MemberDebt = {
  * Công nợ: tiền chưa chuyển của từng người, gộp từ mọi buổi đã chốt tiền.
  */
 export async function getOutstandingDebts(): Promise<MemberDebt[]> {
-  const settled = await db
-    .select()
-    .from(events)
-    .where(or(eq(events.status, "settled"), eq(events.status, "completed")))
-    .orderBy(desc(events.eventDate));
+  const isSettled = inArray(events.status, ["settled", "completed"]);
+  const [settled, allMembers, settledVotes] = await Promise.all([
+    db.select().from(events).where(isSettled).orderBy(desc(events.eventDate)),
+    selectMembers(),
+    db
+      .select(voteColumns)
+      .from(votes)
+      .innerJoin(events, eq(votes.eventId, events.id))
+      .where(isSettled),
+  ]);
+  const votesByEvent = Map.groupBy(settledVotes, (v) => v.eventId);
   const byMember = new Map<number, MemberDebt>();
   for (const ev of settled) {
     if (!ev.totalCost) continue;
-    const data = await getEventVotes(ev);
+    const data = buildEventVotes(ev, allMembers, votesByEvent.get(ev.id) ?? []);
     const per = perPersonAmount(ev.totalCost, data.headCount);
     for (const r of data.rows) {
       if (r.going !== true || r.paid) continue;

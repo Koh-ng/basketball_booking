@@ -7,8 +7,6 @@ import { listHostProfiles } from "@/lib/hostProfiles";
 import { getSettings } from "@/lib/settings";
 import { EventAdminPanel } from "../../EventAdminPanel";
 
-export const dynamic = "force-dynamic";
-
 export default async function AdminEventDetailPage({
   params,
 }: {

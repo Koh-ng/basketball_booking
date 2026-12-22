@@ -16,5 +16,9 @@ const pool =
     max: 5,
   });
 globalThis.__dbPool = pool;
+// Neon tự ngắt kết nối nhàn rỗi khi ngủ; không bắt lỗi này thì cả process chết.
+if (pool.listenerCount("error") === 0) {
+  pool.on("error", (err) => console.warn("DB idle connection:", err.message));
+}
 
 export const db = drizzle(pool, { schema });
