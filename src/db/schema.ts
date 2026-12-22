@@ -81,6 +81,25 @@ export const votes = pgTable(
   (t) => [uniqueIndex("votes_event_member_unique").on(t.eventId, t.memberId)],
 );
 
+// Tiền vào từ SePay có liên quan tới 1 buổi. memberId null = chưa rõ của ai.
+export const bankTransactions = pgTable("bank_transactions", {
+  id: serial("id").primaryKey(),
+  sepayId: text("sepay_id").notNull().unique(),
+  eventId: integer("event_id")
+    .notNull()
+    .references(() => events.id, { onDelete: "cascade" }),
+  memberId: integer("member_id").references(() => members.id, {
+    onDelete: "set null",
+  }),
+  amount: integer("amount").notNull(),
+  content: text("content").notNull(),
+  transactionDate: text("transaction_date").notNull(),
+  dismissed: boolean("dismissed").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
@@ -105,5 +124,6 @@ export const feedback = pgTable("feedback", {
 export type Member = typeof members.$inferSelect;
 export type Event = typeof events.$inferSelect;
 export type Vote = typeof votes.$inferSelect;
+export type BankTransaction = typeof bankTransactions.$inferSelect;
 export type HostProfile = typeof hostProfiles.$inferSelect;
 export type Feedback = typeof feedback.$inferSelect;

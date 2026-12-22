@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Event } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
+import { listEventTransactions } from "@/lib/bankTransactions";
 import { formatDateShort, formatDateVN } from "@/lib/dates";
 import {
   getEventVotes,
@@ -18,9 +19,15 @@ import { logoutAction } from "./actions";
 export default async function AdminPage() {
   await requireAdmin();
 
-  const withVotes = (event: Event | null) =>
-    event ? getEventVotes(event) : null;
-  const [upcomingData, pastData, settings, hosts, newFeedbackCount, debts] =
+  const withVotes = async (event: Event | null) => {
+    if (!event) return null;
+    const [data, transactions] = await Promise.all([
+      getEventVotes(event),
+      listEventTransactions(event.id),
+    ]);
+    return { data, transactions };
+  };
+  const [upcoming, past, settings, hosts, newFeedbackCount, debts] =
     await Promise.all([
       getUpcomingEvent().then(withVotes),
       getLatestPastEvent().then(withVotes),
@@ -79,13 +86,13 @@ export default async function AdminPage() {
         </Link>
       </nav>
 
-      {upcomingData && (
+      {upcoming && (
         <div className="mb-3.5">
           <h2 className="mb-2 text-[14.5px] font-extrabold text-ink">
-            Buổi sắp tới — {formatDateVN(upcomingData.event.eventDate)}
+            Buổi sắp tới — {formatDateVN(upcoming.data.event.eventDate)}
           </h2>
           <EventAdminPanel
-            data={upcomingData}
+            {...upcoming}
             defaultHostId={settings.defaultHostId}
             hosts={hosts}
             showVoteReminders
@@ -93,13 +100,13 @@ export default async function AdminPage() {
         </div>
       )}
 
-      {pastData && (
+      {past && (
         <div>
           <h2 className="mb-2 text-[14.5px] font-extrabold text-ink">
-            💸 Buổi gần nhất — {formatDateVN(pastData.event.eventDate)}
+            💸 Buổi gần nhất — {formatDateVN(past.data.event.eventDate)}
           </h2>
           <EventAdminPanel
-            data={pastData}
+            {...past}
             defaultHostId={settings.defaultHostId}
             hosts={hosts}
             showVoteReminders={false}

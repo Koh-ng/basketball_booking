@@ -11,6 +11,7 @@ import {
   setAdminCookie,
   verifyPin,
 } from "@/lib/auth";
+import { assignTransaction, dismissTransaction } from "@/lib/bankTransactions";
 import { expirePublicData } from "@/lib/cached";
 import { castVote, setPaid } from "@/lib/events";
 import type { FeedbackStatus } from "@/lib/feedback";
@@ -99,6 +100,24 @@ export async function togglePaidAction(formData: FormData) {
   if (!eventId || !memberId) return;
   await setPaid(eventId, memberId, paid);
   revalidateAll(eventId);
+}
+
+/** Gán khoản tiền SePay báo về nhưng chưa rõ của ai cho 1 thành viên. */
+export async function assignTransactionAction(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("transactionId"));
+  const memberId = Number(formData.get("memberId"));
+  if (!id || !memberId) return;
+  await assignTransaction(id, memberId);
+  revalidateAll(Number(formData.get("eventId")));
+}
+
+export async function dismissTransactionAction(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("transactionId"));
+  if (!id) return;
+  await dismissTransaction(id);
+  revalidateAll(Number(formData.get("eventId")));
 }
 
 /**

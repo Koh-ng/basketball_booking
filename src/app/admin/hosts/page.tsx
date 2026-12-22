@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { CollapsibleSection } from "@/components/CollapsibleSection";
+import { CopyButton } from "@/components/CopyButton";
 import { requireAdmin } from "@/lib/auth";
+import { sepayWebhookKey } from "@/lib/bankTransactions";
 import { listHostProfiles, MAX_HOST_PROFILES } from "@/lib/hostProfiles";
 import { getSettings } from "@/lib/settings";
+import { APP_URL } from "@/lib/venue";
 import { deleteHostProfileAction, setDefaultHostAction } from "../actions";
 import { HostProfileForm } from "./HostProfileForm";
 
@@ -11,6 +15,8 @@ export default async function HostProfilesPage() {
     listHostProfiles(),
     getSettings(),
   ]);
+
+  const webhookKey = sepayWebhookKey();
 
   return (
     <div>
@@ -54,6 +60,28 @@ export default async function HostProfilesPage() {
         <p className="mb-3.5 -mt-2 text-[11.5px] font-semibold text-ink/40">
           Buổi nào chưa chọn người quản lý riêng sẽ tự dùng người này.
         </p>
+      )}
+
+      {webhookKey && (
+        <CollapsibleSection label="🏦 Tự xác nhận tiền vào qua SePay">
+          <div className="rounded-xl border border-ink/8 bg-ink/2 p-3 text-[12.5px] leading-relaxed font-semibold text-ink/60">
+            <p>
+              Ai quét QR và giữ nguyên nội dung chuyển khoản sẽ được tự đánh
+              dấu &quot;Đã nhận&quot;. Khoản nào không rõ của ai sẽ hiện ở
+              trang buổi đó để bạn gán.
+            </p>
+            <p className="mt-2">
+              Vào my.sepay.vn → Webhooks → thêm webhook: sự kiện{" "}
+              <b className="text-ink">Có tiền vào</b>, chọn đúng tài khoản
+              ngân hàng, không lọc theo mã thanh toán, xác thực{" "}
+              <b className="text-ink">API Key</b>, rồi dán 2 thông tin dưới.
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <CopyButton label="📋 Copy URL" text={`${APP_URL}/api/sepay`} />
+              <CopyButton label="🔑 Copy API Key" text={webhookKey} />
+            </div>
+          </div>
+        </CollapsibleSection>
       )}
 
       <div className="flex flex-col gap-3.5">

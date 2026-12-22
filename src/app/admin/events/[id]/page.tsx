@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { listEventTransactions } from "@/lib/bankTransactions";
 import { formatDateVN } from "@/lib/dates";
 import { getEventById, getEventVotes, isEventFinished } from "@/lib/events";
 import { listHostProfiles } from "@/lib/hostProfiles";
@@ -17,8 +18,9 @@ export default async function AdminEventDetailPage({
   const event = await getEventById(Number(id));
   if (!event) notFound();
 
-  const [data, settings, hosts] = await Promise.all([
+  const [data, transactions, settings, hosts] = await Promise.all([
     getEventVotes(event),
+    listEventTransactions(event.id),
     getSettings(),
     listHostProfiles(),
   ]);
@@ -39,6 +41,7 @@ export default async function AdminEventDetailPage({
       </h1>
       <EventAdminPanel
         data={data}
+        transactions={transactions}
         defaultHostId={settings.defaultHostId}
         hosts={hosts}
         showVoteReminders={!isEventFinished(event)}

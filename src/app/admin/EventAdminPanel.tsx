@@ -1,5 +1,6 @@
 import { CollapsibleSection } from "@/components/CollapsibleSection";
 import { CopyButton } from "@/components/CopyButton";
+import type { BankTransaction } from "@/db/schema";
 import type { EventWithVotes } from "@/lib/events";
 import type { HostProfile } from "@/lib/hostProfiles";
 import {
@@ -11,6 +12,7 @@ import {
 import { formatVND, perPersonAmount } from "@/lib/money";
 import { STATUS_BADGE, STATUS_LABEL } from "@/lib/status";
 import { AttendanceEditor } from "./AttendanceEditor";
+import { UnmatchedTransactions } from "./UnmatchedTransactions";
 import {
   setEventHostAction,
   setEventStatusAction,
@@ -48,11 +50,13 @@ function StatusForm({
  */
 export function EventAdminPanel({
   data,
+  transactions,
   defaultHostId,
   hosts,
   showVoteReminders,
 }: {
   data: EventWithVotes;
+  transactions: BankTransaction[];
   defaultHostId: string;
   hosts: HostProfile[];
   showVoteReminders: boolean;
@@ -62,6 +66,7 @@ export function EventAdminPanel({
     ? perPersonAmount(event.totalCost, data.headCount)
     : 0;
   const going = data.rows.filter((r) => r.going === true);
+  const viaBank = new Map(transactions.map((t) => [t.memberId, t]));
   const defaultHost =
     hosts.find((h) => h.id === Number(defaultHostId)) ?? null;
   const effectiveHostId = event.hostId ?? defaultHost?.id ?? null;
@@ -228,6 +233,11 @@ export function EventAdminPanel({
               <b className="text-ink">{formatVND(per)}</b>/người
             </p>
 
+            <UnmatchedTransactions
+              data={data}
+              transactions={transactions.filter((t) => t.memberId === null)}
+            />
+
             <div>
               {going.map((r) => (
                 <div
@@ -240,6 +250,12 @@ export function EventAdminPanel({
                       <span className="font-medium text-ink/50">
                         {" "}
                         (+{r.guests}) · {formatVND(per * (1 + r.guests))}
+                      </span>
+                    )}
+                    {r.paid && viaBank.has(r.member.id) && (
+                      <span className="block text-[11px] font-medium text-ink/45">
+                        🏦 {formatVND(viaBank.get(r.member.id)!.amount)} ·{" "}
+                        {viaBank.get(r.member.id)!.transactionDate}
                       </span>
                     )}
                   </span>
