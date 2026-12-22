@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CardLink } from "@/components/training/CardLink";
-import { QUESTIONS, rankPositions } from "@/content/training/positions";
+import { type PositionId, QUESTIONS, rankPositions } from "@/content/training/positions";
 
 /** Quiz 6 câu gợi ý vị trí. Kết quả chỉ nằm trên máy, không lưu lại. */
-export function PositionQuiz() {
+export function PositionQuiz({ onPick }: { onPick: (id: PositionId) => void }) {
   const [answers, setAnswers] = useState<number[] | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const count = answers?.length ?? -1;
@@ -20,17 +19,19 @@ export function PositionQuiz() {
 
   if (!answers) {
     return (
-      <section className={box}>
-        <h2 className={title}>Bạn hợp với vị trí nào?</h2>
-        <p className="mt-1 text-[13.5px] font-semibold text-ink/65">
-          Trả lời {QUESTIONS.length} câu, mất khoảng một phút.
-        </p>
+      <section className={`${box} flex items-center justify-between gap-3`}>
+        <div>
+          <h2 className="text-[14.5px] font-extrabold text-ink">Bạn hợp với vị trí nào?</h2>
+          <p className="mt-0.5 text-[13px] font-semibold text-ink/65">
+            {QUESTIONS.length} câu, khoảng một phút
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => setAnswers([])}
-          className="mt-3 h-11 w-full rounded-xl bg-brand-dark text-[14px] font-extrabold text-white transition hover:bg-brand active:scale-[0.98]"
+          className="h-11 shrink-0 rounded-xl bg-brand-dark px-4 text-[13.5px] font-extrabold text-white transition hover:bg-brand active:scale-[0.98]"
         >
-          Bắt đầu
+          Làm quiz
         </button>
       </section>
     );
@@ -47,17 +48,17 @@ export function PositionQuiz() {
           Câu trả lời của bạn hợp với việc của {first.short}: {first.summary.toLowerCase()}.
           Bạn cũng nên thử {second.short}.
         </p>
-        <div className="flex flex-col gap-2">
-          <CardLink
-            href={`/training/positions/${first.id}`}
-            title={`Xem cách chơi ${first.short}`}
-            text={first.summary}
-          />
-          <CardLink
-            href={`/training/positions/${second.id}`}
-            title={`Thử thêm ${second.short}`}
-            text={second.summary}
-          />
+        <div className="flex gap-2">
+          {[first, second].map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onPick(p.id)}
+              className="h-11 flex-1 rounded-xl border border-ink/10 bg-white text-[13.5px] font-extrabold text-brand-dark transition hover:bg-ink/4"
+            >
+              {p.icon} Xem {p.short}
+            </button>
+          ))}
         </div>
         <button
           type="button"

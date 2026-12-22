@@ -2,15 +2,9 @@
 
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { CourtLines } from "@/components/training/Court";
+import { PlayLines, shownMovers } from "@/components/training/PlayLines";
 import type { Play, PlayerId } from "@/content/training/plays";
-import {
-  ballAt,
-  buildFrames,
-  movePath,
-  passSegment,
-  playerAt,
-  screenBar,
-} from "@/lib/playDiagram";
+import { ballAt, buildFrames, playerAt } from "@/lib/playDiagram";
 
 const MOVE_MS = 1300;
 const READ_MS = 2400;
@@ -101,10 +95,8 @@ export function PlayDiagram({ play }: { play: Play }) {
   const frame = frames[step];
   const ids = Object.keys(frame.from) as PlayerId[];
   const eased = ease(t);
-  const pass = passSegment(frame);
   const ball = ballAt(frame, eased);
-  const showsLine = (id: PlayerId) => id[0] === "o" || play.kind === "defense";
-  const movers = ids.filter((id) => frame.moves[id] && showsLine(id));
+  const movers = shownMovers(frame, play.kind);
 
   return (
     <div className="rounded-2xl border border-ink/8 bg-white p-3">
@@ -114,20 +106,6 @@ export function PlayDiagram({ play }: { play: Play }) {
         aria-label={`Sơ đồ ${play.title}, ${step === 0 ? "đội hình ban đầu" : `bước ${step} trên ${last}`}`}
         className="block w-full rounded-xl bg-brand-soft"
       >
-        <defs>
-          <marker
-            id={`${uid}-arrow`}
-            viewBox="0 0 10 10"
-            refX="8"
-            refY="5"
-            markerWidth="4.5"
-            markerHeight="4.5"
-            orient="auto"
-          >
-            <path d="M0 0L10 5L0 10z" className="fill-ink" />
-          </marker>
-        </defs>
-
         <CourtLines />
 
         {movers.map((id) => {
@@ -146,40 +124,7 @@ export function PlayDiagram({ play }: { play: Play }) {
           );
         })}
 
-        <g fill="none" strokeWidth="0.8" className="stroke-ink" strokeLinejoin="round">
-          {movers.map((id) => {
-            const move = frame.moves[id]!;
-            const from = frame.from[id]!;
-            const bar = move.screen ? screenBar(from, move) : null;
-            return (
-              <g key={id} opacity={id[0] === "x" ? 0.55 : 1}>
-                <path
-                  d={movePath(from, move, frame.ballFrom === id)}
-                  markerEnd={bar ? undefined : `url(#${uid}-arrow)`}
-                />
-                {bar && (
-                  <line
-                    x1={bar[0][0]}
-                    y1={bar[0][1]}
-                    x2={bar[1][0]}
-                    y2={bar[1][1]}
-                    strokeWidth="1.4"
-                  />
-                )}
-              </g>
-            );
-          })}
-          {pass && (
-            <line
-              x1={pass[0][0]}
-              y1={pass[0][1]}
-              x2={pass[1][0]}
-              y2={pass[1][1]}
-              strokeDasharray="2 1.5"
-              markerEnd={`url(#${uid}-arrow)`}
-            />
-          )}
-        </g>
+        <PlayLines frame={frame} kind={play.kind} uid={uid} />
 
         {ids.map((id) => {
           const [x, y] = playerAt(frame, id, eased);

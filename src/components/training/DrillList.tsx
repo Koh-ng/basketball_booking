@@ -8,8 +8,8 @@ import { POSITIONS, type PositionId } from "@/content/training/positions";
 
 const PLACES: { id: Drill["place"] | "all"; label: string }[] = [
   { id: "all", label: "Tất cả" },
-  { id: "home", label: "Ở nhà" },
-  { id: "hoop", label: "Cần rổ" },
+  { id: "home", label: "🏠 Ở nhà" },
+  { id: "hoop", label: "🏀 Cần rổ" },
 ];
 
 export function DrillList() {

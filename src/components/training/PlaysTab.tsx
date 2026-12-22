@@ -1,0 +1,65 @@
+import { Choice } from "@/components/training/Choice";
+import { PlayDiagram } from "@/components/training/PlayDiagram";
+import { PlayThumb } from "@/components/training/PlayThumb";
+import { KIND_LABEL, PLAYS, type Play } from "@/content/training/plays";
+
+const SIZES = [2, 3, 4] as const;
+
+export function PlaysTab({
+  play,
+  onPick,
+}: {
+  play: Play;
+  onPick: (slug: string) => void;
+}) {
+  return (
+    <div>
+      <div role="group" aria-label="Số người" className="flex gap-2">
+        {SIZES.map((s) => (
+          <Choice
+            key={s}
+            active={s === play.size}
+            onClick={() => onPick(PLAYS.find((p) => p.size === s)!.slug)}
+          >
+            {s}vs{s}
+          </Choice>
+        ))}
+      </div>
+      <div role="group" aria-label="Tình huống" className="mt-2 grid grid-cols-4 gap-1.5">
+        {PLAYS.filter((p) => p.size === play.size).map((p) => {
+          const active = p === play;
+          return (
+            <button
+              key={p.slug}
+              type="button"
+              aria-label={`${p.title}, ${KIND_LABEL[p.kind].toLowerCase()}`}
+              aria-pressed={active}
+              onClick={() => onPick(p.slug)}
+              className={`rounded-xl border p-1 transition active:scale-[0.98] ${
+                active
+                  ? "border-brand-dark bg-brand-soft"
+                  : "border-ink/10 bg-white hover:bg-ink/4"
+              }`}
+            >
+              <PlayThumb play={p} step={p.cover} />
+              <span className="block py-1 text-center text-[12px] font-extrabold text-ink/70">
+                {p.kind === "attack" ? "⚔️" : "🛡️"} {KIND_LABEL[p.kind]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <h2 className="mt-4 text-[17px] font-extrabold text-ink">{play.title}</h2>
+      <p className="mb-2.5 text-[13.5px] font-semibold text-ink/60">{play.lesson}.</p>
+      <PlayDiagram key={play.slug} play={play} />
+
+      <dl className="mt-3 rounded-2xl border border-ink/8 bg-white p-4 text-[13.5px] leading-relaxed">
+        <dt className="font-extrabold text-ink">Khi nào nên dùng</dt>
+        <dd className="mt-0.5 font-semibold text-ink/75">{play.when}</dd>
+        <dt className="mt-3 font-extrabold text-ink">Lỗi hay gặp</dt>
+        <dd className="mt-0.5 font-semibold text-ink/75">{play.mistake}</dd>
+      </dl>
+    </div>
+  );
+}

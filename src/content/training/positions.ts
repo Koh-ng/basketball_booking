@@ -5,6 +5,7 @@ export type PositionId = "pg" | "sg" | "sf" | "pf" | "c";
 export type Position = {
   id: PositionId;
   short: string;
+  icon: string;
   name: string;
   summary: string;
   spot: Point;
@@ -20,6 +21,7 @@ export const POSITIONS: Position[] = [
   {
     id: "pg",
     short: "PG",
+    icon: "🧭",
     name: "Người dẫn bóng",
     summary: "Đưa bóng lên và chuyền cho người trống",
     spot: [50, 63],
@@ -41,6 +43,7 @@ export const POSITIONS: Position[] = [
   {
     id: "sg",
     short: "SG",
+    icon: "🎯",
     name: "Người ném ngoài",
     summary: "Tìm chỗ trống và sẵn sàng ném",
     spot: [83, 42],
@@ -62,6 +65,7 @@ export const POSITIONS: Position[] = [
   {
     id: "sf",
     short: "SF",
+    icon: "🏃",
     name: "Người chạy cánh",
     summary: "Cắt vào rổ, chạy phản công, làm mỗi thứ một ít",
     spot: [17, 42],
@@ -83,6 +87,7 @@ export const POSITIONS: Position[] = [
   {
     id: "pf",
     short: "PF",
+    icon: "💪",
     name: "Người chơi trong và ngoài",
     summary: "Đặt screen, ném tầm trung, tranh bóng",
     spot: [67, 36],
@@ -104,6 +109,7 @@ export const POSITIONS: Position[] = [
   {
     id: "c",
     short: "C",
+    icon: "🏰",
     name: "Người chơi dưới rổ",
     summary: "Ghi điểm gần rổ và bảo vệ rổ",
     spot: [36, 20],

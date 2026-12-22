@@ -37,6 +37,8 @@ export type Play = {
   kind: "attack" | "defense";
   title: string;
   lesson: string;
+  /** Bước dùng làm hình thu nhỏ. */
+  cover: number;
   start: {
     text: string;
     ball: PlayerId;
@@ -54,6 +56,7 @@ export const PLAYS: Play[] = [
     kind: "attack",
     title: "Give and go",
     lesson: "Chuyền xong phải chạy",
+    cover: 2,
     start: {
       text: "Số 1 cầm bóng ở ngoài, số 2 đứng bên cánh.",
       ball: "o1",
@@ -80,6 +83,7 @@ export const PLAYS: Play[] = [
     kind: "attack",
     title: "Pick and roll",
     lesson: "Đặt screen rồi lăn vào rổ",
+    cover: 3,
     start: {
       text: "Số 1 cầm bóng, số 2 đứng gần đó và chuẩn bị lên giúp.",
       ball: "o1",
@@ -120,6 +124,7 @@ export const PLAYS: Play[] = [
     kind: "attack",
     title: "Đột phá rồi chuyền ra",
     lesson: "Hút người kèm, trả bóng cho người trống",
+    cover: 1,
     start: {
       text: "Số 1 cầm bóng, số 2 đứng xa ở cánh bên kia để sân được rộng.",
       ball: "o1",
@@ -153,6 +158,7 @@ export const PLAYS: Play[] = [
     kind: "defense",
     title: "Đổi người khi gặp screen",
     lesson: "Gọi “switch” sớm, không để ai trống",
+    cover: 2,
     start: {
       text: "X1 kèm số 1 đang cầm bóng, X2 kèm số 2.",
       ball: "o1",
@@ -191,6 +197,7 @@ export const PLAYS: Play[] = [
     kind: "attack",
     title: "Chuyền, cắt, lấp chỗ",
     lesson: "Giữ khoảng cách giữa ba người",
+    cover: 3,
     start: {
       text: "Số 1 ở đỉnh, số 2 và số 3 ở hai cánh. Đứng đủ xa để một người thủ không kèm được hai người.",
       ball: "o1",
@@ -232,6 +239,7 @@ export const PLAYS: Play[] = [
     kind: "attack",
     title: "Screen cho người không có bóng",
     lesson: "Tạo người trống ở phía xa bóng",
+    cover: 3,
     start: {
       text: "Số 1 ở đỉnh cầm bóng, số 2 và số 3 ở hai cánh.",
       ball: "o1",
@@ -272,6 +280,7 @@ export const PLAYS: Play[] = [
     kind: "attack",
     title: "Đột phá, chuyền ra góc",
     lesson: "Người ở góc đứng sẵn để ném",
+    cover: 1,
     start: {
       text: "Số 1 ở đỉnh, số 2 đứng hẳn ở góc phải, số 3 ở cánh trái.",
       ball: "o1",
@@ -316,6 +325,7 @@ export const PLAYS: Play[] = [
     kind: "defense",
     title: "Giúp rồi về người của mình",
     lesson: "Chặn đột phá mà không bỏ người ném",
+    cover: 1,
     start: {
       text: "X1 kèm bóng. X2 và X3 đứng lùi vào một chút để sẵn sàng giúp.",
       ball: "o1",
@@ -357,6 +367,7 @@ export const PLAYS: Play[] = [
     kind: "attack",
     title: "Bốn người đứng ngoài, cắt và lấp",
     lesson: "Mở trống khu vực dưới rổ",
+    cover: 3,
     start: {
       text: "Cả bốn người đứng ngoài vạch 3 điểm: hai người ở trên, hai người ở cánh. Dưới rổ để trống.",
       ball: "o2",
@@ -402,6 +413,7 @@ export const PLAYS: Play[] = [
     kind: "attack",
     title: "Đột phá và chuyền thêm một lần",
     lesson: "Bỏ cú ném khá để lấy cú ném trống",
+    cover: 5,
     start: {
       text: "Số 1 cầm bóng, số 2 ở trên, số 3 trong góc phải, số 4 ở cánh trái.",
       ball: "o1",
@@ -449,6 +461,7 @@ export const PLAYS: Play[] = [
     kind: "defense",
     title: "Shell: xoay theo bóng",
     lesson: "Đứng đúng chỗ khi bóng ở phía xa",
+    cover: 2,
     start: {
       text: "X1 ép người cầm bóng. Người ở càng xa bóng thì đứng càng lùi vào giữa.",
       ball: "o1",
@@ -503,6 +516,7 @@ export const PLAYS: Play[] = [
     kind: "defense",
     title: "Thủ khu vực 2-2",
     lesson: "Giữ vùng thay vì chạy theo người",
+    cover: 1,
     start: {
       text: "Hai người đứng trên, hai người đứng dưới. Mỗi người lo một góc của hình vuông.",
       ball: "o1",
