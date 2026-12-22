@@ -50,6 +50,9 @@ export function PaymentSection({
             alt="QR chuyển khoản"
             className="mx-auto block h-[180px] w-[180px] rounded-[14px] border border-ink/8"
           />
+          <p className="mt-2 text-[12px] font-semibold text-ink/45">
+            Giữ nguyên nội dung chuyển khoản để app nhận ra bạn nhé.
+          </p>
           {me.bankDeepLinks.length > 0 && (
             <div className="mt-3">
               <p className="mb-1.5 text-[12px] font-semibold text-ink/45">
