@@ -1,25 +1,21 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { Fold } from "@/components/training/Fold";
 import type { Drill } from "@/content/training/drills";
 import { POSITIONS } from "@/content/training/positions";
 
 const PLACE = { home: "🏠 Ở nhà", hoop: "🏀 Cần rổ" } as const;
 
-/** Ảnh xem trước của video, lấy thẳng từ YouTube. */
-function VideoImage({ id, className }: { id: string; className: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`}
-      alt=""
-      width={320}
-      height={180}
-      loading="lazy"
-      className={`bg-ink/8 object-cover ${className}`}
-    />
-  );
-}
+// Phần 3D chỉ tải khi mở bài đầu tiên, trang không nặng thêm lúc vào.
+const MovePlayer = dynamic(() => import("@/components/training/MovePlayer"), {
+  ssr: false,
+  loading: () => <div className="-mx-4 -mt-3 h-[clamp(280px,54svh,420px)] bg-page" />,
+});
 
 export function DrillCard({ drill }: { drill: Drill }) {
+  const [open, setOpen] = useState(false);
   const who =
     drill.positions.length === POSITIONS.length
       ? "Mọi vị trí"
@@ -30,38 +26,51 @@ export function DrillCard({ drill }: { drill: Drill }) {
     <Fold
       title={drill.title}
       text={`${PLACE[drill.place]}, ${drill.minutes} phút. ${who}`}
+      onToggle={setOpen}
       media={
-        <VideoImage id={drill.video.id} className="h-[54px] w-[76px] shrink-0 rounded-lg" />
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/training/3d/${drill.id}.webp`}
+          alt=""
+          width={192}
+          height={192}
+          loading="lazy"
+          className="size-16 shrink-0 rounded-xl bg-page object-cover"
+        />
       }
     >
-      <a
-        href={`https://www.youtube.com/watch?v=${drill.video.id}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="relative mb-3 block overflow-hidden rounded-xl"
-      >
-        <VideoImage id={drill.video.id} className="aspect-video h-auto w-full" />
-        <span className="absolute inset-x-0 bottom-0 bg-ink/80 px-3 py-2 text-[13px] font-extrabold text-white">
-          ▶ Xem video tiếng Anh ({drill.video.channel})
-        </span>
-      </a>
-      <p>
-        <b className="font-extrabold text-ink">Mục tiêu:</b> {drill.goal}.
-      </p>
-      <p className="mt-1.5">
-        <b className="font-extrabold text-ink">Cần có:</b> {drill.gear}.
-      </p>
-      <ol className="mt-2.5 list-decimal space-y-1 pl-5 marker:font-extrabold marker:text-brand-dark">
-        {drill.steps.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ol>
-      <p className="mt-2.5">
-        <b className="font-extrabold text-ink">Số lần:</b> {drill.reps}
-      </p>
-      <p className="mt-1.5">
-        <b className="font-extrabold text-ink">Làm đúng khi:</b> {drill.goodSign}
-      </p>
+      {open && <MovePlayer id={drill.id} steps={drill.steps} />}
+
+      <div className="mt-4 border-t border-ink/8 pt-3">
+        <p>Xem xong vẫn chưa rõ?</p>
+        <a
+          href={`https://www.youtube.com/watch?v=${drill.video.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink/10 bg-white px-3 py-2 text-[13.5px] font-extrabold text-ink transition hover:bg-ink/4 active:scale-[0.98]"
+        >
+          <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true" className="shrink-0">
+            <rect width="22" height="16" rx="4" fill="#e02020" />
+            <path d="M9 4.4v7.2L15 8z" fill="#fff" />
+          </svg>
+          Xem video tiếng Anh ({drill.video.channel})
+        </a>
+      </div>
+
+      <div className="mt-4 space-y-1.5 border-t border-ink/8 pt-3">
+        <p>
+          <b className="font-extrabold text-ink">Mục tiêu:</b> {drill.goal}.
+        </p>
+        <p>
+          <b className="font-extrabold text-ink">Cần có:</b> {drill.gear}.
+        </p>
+        <p>
+          <b className="font-extrabold text-ink">Số lần:</b> {drill.reps}
+        </p>
+        <p>
+          <b className="font-extrabold text-ink">Làm đúng khi:</b> {drill.goodSign}
+        </p>
+      </div>
     </Fold>
   );
 }
