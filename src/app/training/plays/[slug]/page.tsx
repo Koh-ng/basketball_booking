@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CardLink } from "@/components/training/CardLink";
 import { PlayDiagram } from "@/components/training/PlayDiagram";
 import { getPlay, KIND_LABEL, PLAYS } from "@/content/training/plays";
 
@@ -44,17 +45,12 @@ export default async function PlayPage({ params }: Props) {
       </dl>
 
       {next && (
-        <Link
-          href={`/training/plays/${next.slug}`}
-          className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-white p-4 text-[14px] font-extrabold text-ink transition hover:border-brand/40"
-        >
-          <span>
-            Tiếp theo: {next.title} ({next.size}vs{next.size})
-          </span>
-          <span aria-hidden="true" className="text-[18px] font-bold text-ink/35">
-            ›
-          </span>
-        </Link>
+        <div className="mt-4">
+          <CardLink
+            href={`/training/plays/${next.slug}`}
+            title={`Tiếp theo: ${next.title} (${next.size}vs${next.size})`}
+          />
+        </div>
       )}
     </div>
   );

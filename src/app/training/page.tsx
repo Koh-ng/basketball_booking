@@ -1,10 +1,11 @@
-import Link from "next/link";
+import { CardLink } from "@/components/training/CardLink";
 import { PlayDiagram } from "@/components/training/PlayDiagram";
+import { DRILLS } from "@/content/training/drills";
 import { PLAYS } from "@/content/training/plays";
 
 export const metadata = {
   title: "Training — Bóng Rổ Chủ Nhật",
-  description: "Học cách di chuyển khi chơi 2vs2, 3vs3 và 4vs4 qua sơ đồ động",
+  description: "Luật cơ bản, cách chơi từng vị trí, bài tập và sơ đồ 2vs2, 3vs3, 4vs4",
 };
 
 export default function TrainingPage() {
@@ -16,22 +17,28 @@ export default function TrainingPage() {
         Dành cho người mới chơi: biết đứng ở đâu, chạy lúc nào và chuyền cho ai.
       </p>
 
-      <Link
-        href="/training/plays"
-        className="flex items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-white p-4 transition hover:border-brand/40 active:scale-[0.99]"
-      >
-        <span>
-          <span className="block text-[15px] font-extrabold text-ink">
-            Tình huống 2vs2, 3vs3, 4vs4
-          </span>
-          <span className="mt-0.5 block text-[13px] font-semibold text-ink/60">
-            {PLAYS.length} sơ đồ động, có cả công và thủ
-          </span>
-        </span>
-        <span aria-hidden="true" className="text-[18px] font-bold text-ink/35">
-          ›
-        </span>
-      </Link>
+      <div className="flex flex-col gap-2.5">
+        <CardLink
+          href="/training/basics"
+          title="Nhập môn"
+          text="Luật cơ bản và các từ hay nghe trên sân"
+        />
+        <CardLink
+          href="/training/positions"
+          title="5 vị trí"
+          text="Việc của từng vị trí, kèm quiz tìm vị trí hợp với bạn"
+        />
+        <CardLink
+          href="/training/drills"
+          title="Bài tập"
+          text={`${DRILLS.length} bài từ 5 đến 15 phút, có bài tập được ở nhà`}
+        />
+        <CardLink
+          href="/training/plays"
+          title="Tình huống 2vs2, 3vs3, 4vs4"
+          text={`${PLAYS.length} sơ đồ động, có cả công và thủ`}
+        />
+      </div>
 
       <h2 className="mt-6 mb-2 text-[15px] font-extrabold text-ink">
         Xem thử: {sample.title}

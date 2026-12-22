@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
+import { CourtLines } from "@/components/training/Court";
 import type { Play, PlayerId } from "@/content/training/plays";
 import {
   ballAt,
@@ -127,15 +128,7 @@ export function PlayDiagram({ play }: { play: Play }) {
           </marker>
         </defs>
 
-        <g fill="none" strokeWidth="0.5" className="stroke-ink/25">
-          <path d="M33.7 0V38.7H66.3V0" />
-          <path d="M38 38.7a12 12 0 0 0 24 0" />
-          <path d="M6 0V19.9A45 45 0 0 0 94 19.9V0" />
-        </g>
-        <g fill="none" strokeWidth="0.9" className="stroke-ink/60">
-          <path d="M44 7.8H56" />
-          <circle cx="50" cy="10.5" r="2.4" />
-        </g>
+        <CourtLines />
 
         {movers.map((id) => {
           const from = frame.from[id]!;
