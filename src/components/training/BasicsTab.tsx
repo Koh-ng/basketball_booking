@@ -43,13 +43,12 @@ function TermRow({ term, onOpenPlay }: { term: Term; onOpenPlay: (slug: string) 
 export function BasicsTab({ onOpenPlay }: { onOpenPlay: (slug: string) => void }) {
   return (
     <div className="flex flex-col gap-2.5">
-      {RULE_GROUPS.map((g, i) => (
+      {RULE_GROUPS.map((g) => (
         <Fold
           key={g.title}
           title={g.title}
           text={g.note}
           media={<Badge>{g.icon}</Badge>}
-          open={i === 0}
         >
           <ul>
             {g.rules.map((r) => (

@@ -3,17 +3,15 @@ export function Fold({
   title,
   text,
   media,
-  open,
   children,
 }: {
   title: string;
   text: string;
   media?: React.ReactNode;
-  open?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <details open={open} className="group rounded-2xl border border-ink/8 bg-white">
+    <details className="group rounded-2xl border border-ink/8 bg-white">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
         {media}
         <span className="min-w-0 flex-1">
