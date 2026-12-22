@@ -2,6 +2,17 @@ import type { Point } from "./plays";
 
 export type PositionId = "pg" | "sg" | "sf" | "pf" | "c";
 
+/** Cầu thủ NBA tiêu biểu. Không ghi đội vì đội hay đổi. */
+export type Star = {
+  /** Ảnh ở `public/training/players/<id>.webp`. */
+  id: string;
+  name: string;
+  legend?: boolean;
+  watch: string;
+  /** Ảnh từ Wikimedia Commons; giấy phép buộc ghi tên người chụp. Thiếu thì hiện chữ viết tắt. */
+  photo?: { by: string; license: string; licenseUrl?: string; source: string };
+};
+
 export type Position = {
   id: PositionId;
   short: string;
@@ -15,6 +26,7 @@ export type Position = {
   dos: string[];
   mistakes: string[];
   plays: string[];
+  stars: Star[];
 };
 
 export const POSITIONS: Position[] = [
@@ -39,6 +51,42 @@ export const POSITIONS: Position[] = [
       "Dừng dẫn khi chưa biết sẽ chuyền cho ai.",
     ],
     plays: ["pick-and-roll", "give-and-go", "drive-and-kick"],
+    stars: [
+      {
+        id: "magic",
+        name: "Magic Johnson",
+        legend: true,
+        watch: "Chuyền cho người trống khi cả đội đang chạy phản công.",
+        photo: {
+          by: "Daniel Benavides",
+          license: "CC BY 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Magic_Johnson_at_SXSW_2022_(51958828669)_(cropped).jpg",
+        },
+      },
+      {
+        id: "curry",
+        name: "Stephen Curry",
+        watch: "Chạy không ngừng sau khi chuyền, và ném được từ rất xa.",
+        photo: {
+          by: "Clément Bardot",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Stephen_Curry,_Olympic_Games_2024_(cropped).jpg",
+        },
+      },
+      {
+        id: "sga",
+        name: "Shai Gilgeous-Alexander",
+        watch: "Đổi nhịp nhanh chậm khi dẫn để tự tạo khoảng trống.",
+        photo: {
+          by: "Sandro Halank",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+          source: "https://commons.wikimedia.org/wiki/File:2023-08-09_Deutschland_gegen_Kanada_(Basketball-L%C3%A4nderspiel)_by_Sandro_Halank%E2%80%93109.jpg",
+        },
+      },
+    ],
   },
   {
     id: "sg",
@@ -61,6 +109,41 @@ export const POSITIONS: Position[] = [
       "Ném xong đứng nhìn, không chạy về thủ.",
     ],
     plays: ["screen-away", "drive-kick-corner", "extra-pass"],
+    stars: [
+      {
+        id: "jordan",
+        name: "Michael Jordan",
+        legend: true,
+        watch: "Đột phá vào rổ, và ngả người ra sau khi ném để khó bị cản.",
+        photo: {
+          by: "D. Myles Cullen (DOD)",
+          license: "Phạm vi công cộng",
+          source: "https://commons.wikimedia.org/wiki/File:Michael_Jordan_in_2014.jpg",
+        },
+      },
+      {
+        id: "kobe",
+        name: "Kobe Bryant",
+        legend: true,
+        watch: "Bước chân gọn trước khi ném, kể cả khi bị kèm sát.",
+        photo: {
+          by: "Joseph A. Lee, JoeJohnson2",
+          license: "Phạm vi công cộng",
+          source: "https://commons.wikimedia.org/wiki/File:KBryant8.jpg",
+        },
+      },
+      {
+        id: "edwards",
+        name: "Anthony Edwards",
+        watch: "Đột phá mạnh vào rổ, và thủ rất gắt ở cánh.",
+        photo: {
+          by: "Bryan Berlin",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Anthony_Edwards_Argentina_v_Egypt_7_July_2026-069_(cropped).jpg",
+        },
+      },
+    ],
   },
   {
     id: "sf",
@@ -83,6 +166,42 @@ export const POSITIONS: Position[] = [
       "Quên người của mình khi mải nhìn bóng.",
     ],
     plays: ["pass-cut-fill", "four-out-cut", "help-and-recover"],
+    stars: [
+      {
+        id: "bird",
+        name: "Larry Bird",
+        legend: true,
+        watch: "Ném xa chuẩn, và chuyền trước khi người khác kịp nhận ra.",
+        photo: {
+          by: "Kurt Shimala",
+          license: "CC BY-SA 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Larrybird.jpg",
+        },
+      },
+      {
+        id: "lebron",
+        name: "LeBron James",
+        watch: "Chạy phản công, đột phá rồi chuyền cho người trống.",
+        photo: {
+          by: "Erik Drost",
+          license: "CC BY 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+          source: "https://commons.wikimedia.org/wiki/File:LeBron_James_(51959977144)_(cropped2).jpg",
+        },
+      },
+      {
+        id: "tatum",
+        name: "Jayson Tatum",
+        watch: "Vừa ném xa vừa đột phá, và tranh bóng bật bảng tốt.",
+        photo: {
+          by: "Hameltion",
+          license: "CC BY-SA 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Celtics_at_Wizards_2024-12-044_(cropped_2).jpg",
+        },
+      },
+    ],
   },
   {
     id: "pf",
@@ -105,6 +224,36 @@ export const POSITIONS: Position[] = [
       "Chỉ nhìn bóng bay mà không chắn người.",
     ],
     plays: ["pick-and-roll", "switch-screen", "shell-defense"],
+    stars: [
+      {
+        id: "duncan",
+        name: "Tim Duncan",
+        legend: true,
+        watch: "Ném đập bảng ở tầm trung, và đứng đúng chỗ khi thủ.",
+        photo: {
+          by: "Keith Allison",
+          license: "CC BY-SA 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Tim_Duncan.jpg",
+        },
+      },
+      {
+        id: "giannis",
+        name: "Giannis Antetokounmpo",
+        watch: "Sải bước dài vào rổ và kết thúc dù bị va chạm.",
+        photo: {
+          by: "Erik Drost",
+          license: "CC BY 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Giannis_Antetokounmpo_(51915153421)_(cropped).jpg",
+        },
+      },
+      {
+        id: "draymond",
+        name: "Draymond Green",
+        watch: "Đặt screen, chuyền bóng và chỉ huy hàng thủ, không cần ghi nhiều điểm.",
+      },
+    ],
   },
   {
     id: "c",
@@ -127,6 +276,42 @@ export const POSITIONS: Position[] = [
       "Nhảy theo mọi động tác giả.",
     ],
     plays: ["pick-and-roll", "switch-screen", "zone-2-2"],
+    stars: [
+      {
+        id: "shaq",
+        name: "Shaquille O'Neal",
+        legend: true,
+        watch: "Dùng thân người giành chỗ sát rổ rồi mới gọi bóng.",
+        photo: {
+          by: "TechCrunch",
+          license: "CC BY 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+          source: "https://commons.wikimedia.org/wiki/File:TechCrunch_Disrupt_2023_-_Day_1_(cropped).jpg",
+        },
+      },
+      {
+        id: "jokic",
+        name: "Nikola Jokić",
+        watch: "Nhận bóng gần rổ rồi chuyền cho người cắt vào.",
+        photo: {
+          by: "All-Pro Reels",
+          license: "CC BY-SA 2.0",
+          licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Nikola_Jokic_free_throw_(cropped).jpg",
+        },
+      },
+      {
+        id: "wemby",
+        name: "Victor Wembanyama",
+        watch: "Giơ tay thẳng để cản ném và bảo vệ rổ.",
+        photo: {
+          by: "Frenchieinportland",
+          license: "CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          source: "https://commons.wikimedia.org/wiki/File:Victor_Wembanyama_San_Antonio_Spurs_2024.jpg",
+        },
+      },
+    ],
   },
 ];
 
