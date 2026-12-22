@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
+import { Choice } from "@/components/training/Choice";
 import { CourtLines } from "@/components/training/Court";
 import { PlayLines, shownMovers } from "@/components/training/PlayLines";
 import type { Play, PlayerId } from "@/content/training/plays";
 import { ballAt, buildFrames, playerAt } from "@/lib/playDiagram";
 
-const MOVE_MS = 1300;
-const READ_MS = 2400;
+// Thời gian ở tốc độ 1x.
+const MOVE_MS = 650;
+const READ_MS = 1200;
+
+const SPEEDS = [0.5, 1, 2] as const;
+export type Speed = (typeof SPEEDS)[number];
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 function subscribeReduced(onChange: () => void) {
@@ -24,7 +29,15 @@ const btnPlain = `${btn} border-ink/10 bg-white text-ink hover:bg-ink/4`;
 const btnMain = `${btn} border-brand-dark bg-brand-dark text-white hover:bg-brand`;
 
 /** Sơ đồ nửa sân, chạy từng bước. Đội công là vòng tròn, đội thủ là ô vuông X. */
-export function PlayDiagram({ play }: { play: Play }) {
+export function PlayDiagram({
+  play,
+  speed,
+  onSpeed,
+}: {
+  play: Play;
+  speed: Speed;
+  onSpeed: (speed: Speed) => void;
+}) {
   const frames = useMemo(() => buildFrames(play), [play]);
   const last = frames.length - 1;
   const uid = useId();
@@ -46,16 +59,17 @@ export function PlayDiagram({ play }: { play: Play }) {
   useEffect(() => {
     if (!moving) return;
     let raf = 0;
-    let begin: number | null = null;
+    let before: number | null = null;
+    // Cộng dồn từng khung hình, nên đổi tốc độ giữa chừng thì chạy tiếp từ chỗ đang đứng.
     const tick = (now: number) => {
-      begin ??= now;
-      const p = Math.min(1, (now - begin) / MOVE_MS);
-      setProgress(p);
-      if (p < 1) raf = requestAnimationFrame(tick);
+      const add = ((now - (before ?? now)) * speed) / MOVE_MS;
+      before = now;
+      setProgress((p) => Math.min(1, p + add));
+      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [moving, step]);
+  }, [moving, step, speed]);
 
   // Đang tự chạy thì nghỉ một nhịp cho kịp đọc rồi sang bước sau.
   useEffect(() => {
@@ -69,10 +83,10 @@ export function PlayDiagram({ play }: { play: Play }) {
         setStep(step + 1);
         setProgress(0);
       },
-      step === 0 ? READ_MS / 2 : READ_MS,
+      (step === 0 ? READ_MS / 2 : READ_MS) / speed,
     );
     return () => clearTimeout(timer);
-  }, [autoplay, moving, step, last]);
+  }, [autoplay, moving, step, last, speed]);
 
   function go(next: number, animate: boolean) {
     setPlaying(false);
@@ -194,6 +208,17 @@ export function PlayDiagram({ play }: { play: Play }) {
           Sau ›
         </button>
       </div>
+
+      {!reduced && (
+        <div role="group" aria-label="Tốc độ" className="mt-2 flex items-center gap-2">
+          <span className="shrink-0 pr-1 text-[13px] font-extrabold text-ink/60">Tốc độ</span>
+          {SPEEDS.map((s) => (
+            <Choice key={s} active={s === speed} onClick={() => onSpeed(s)}>
+              {s}x
+            </Choice>
+          ))}
+        </div>
+      )}
 
       <ul className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11.5px] font-bold text-ink/60">
         <Legend label="Đội công">
