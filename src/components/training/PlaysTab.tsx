@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Choice } from "@/components/training/Choice";
-import { PlayDiagram } from "@/components/training/PlayDiagram";
+import { PlayDiagram, type Speed } from "@/components/training/PlayDiagram";
 import { PlayThumb } from "@/components/training/PlayThumb";
 import { KIND_LABEL, PLAYS, type Play } from "@/content/training/plays";
 
@@ -12,6 +13,8 @@ export function PlaysTab({
   play: Play;
   onPick: (slug: string) => void;
 }) {
+  // Giữ ở đây để đổi tình huống vẫn còn tốc độ đã chọn.
+  const [speed, setSpeed] = useState<Speed>(1);
   return (
     <div>
       <div role="group" aria-label="Số người" className="flex gap-2">
@@ -52,7 +55,7 @@ export function PlaysTab({
 
       <h2 className="mt-4 text-[17px] font-extrabold text-ink">{play.title}</h2>
       <p className="mb-2.5 text-[13.5px] font-semibold text-ink/60">{play.lesson}.</p>
-      <PlayDiagram key={play.slug} play={play} />
+      <PlayDiagram key={play.slug} play={play} speed={speed} onSpeed={setSpeed} />
 
       <dl className="mt-3 rounded-2xl border border-ink/8 bg-white p-4 text-[13.5px] leading-relaxed">
         <dt className="font-extrabold text-ink">Khi nào nên dùng</dt>
