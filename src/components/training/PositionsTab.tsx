@@ -4,6 +4,7 @@ import { PositionCourt } from "@/components/training/Court";
 import { DrillCard } from "@/components/training/DrillCard";
 import { PlayThumb } from "@/components/training/PlayThumb";
 import { PositionQuiz } from "@/components/training/PositionQuiz";
+import { Stars } from "@/components/training/Stars";
 import { DRILLS } from "@/content/training/drills";
 import { getPlay } from "@/content/training/plays";
 import { POSITIONS, type Position, type PositionId } from "@/content/training/positions";
@@ -82,6 +83,11 @@ export function PositionsTab({
             <Points title="⚠️ 3 lỗi hay gặp" items={position.mistakes} />
           </div>
         </div>
+
+        <h2 className="mt-5 mb-2 text-[15px] font-extrabold text-ink">
+          Cầu thủ NBA chơi {position.short}
+        </h2>
+        <Stars stars={position.stars} />
 
         <h2 className="mt-5 mb-2 text-[15px] font-extrabold text-ink">
           Bài tập riêng cho {position.short}
