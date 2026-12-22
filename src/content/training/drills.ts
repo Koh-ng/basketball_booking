@@ -1,12 +1,16 @@
+import type { MoveId } from "./moves";
 import type { PositionId } from "./positions";
 
 export type Drill = {
-  id: string;
+  /** Trùng với tên động tác 3D và ảnh nhỏ trong public/training/3d. */
+  id: MoveId;
+  level: "basic" | "advanced";
   title: string;
   goal: string;
   place: "home" | "hoop";
   minutes: number;
   gear: string;
+  /** Đúng 4 bước, khớp với 4 đoạn của động tác 3D. */
   steps: string[];
   reps: string;
   goodSign: string;
@@ -20,6 +24,7 @@ const ALL: PositionId[] = ["pg", "sg", "sf", "pf", "c"];
 export const DRILLS: Drill[] = [
   {
     id: "stationary-dribble",
+    level: "basic",
     title: "Dẫn bóng tại chỗ hai tay",
     goal: "Quen bóng và dẫn được bằng cả hai tay",
     place: "home",
@@ -38,6 +43,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "crossover",
+    level: "basic",
     title: "Dẫn bóng đổi tay, mắt nhìn lên",
     goal: "Đổi hướng để vượt qua người kèm",
     place: "home",
@@ -56,6 +62,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "defensive-slide",
+    level: "basic",
     title: "Bước chân phòng thủ",
     goal: "Di chuyển ngang mà không bị vượt qua",
     place: "home",
@@ -74,6 +81,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "pivot",
+    level: "basic",
     title: "Pivot và che bóng",
     goal: "Xoay người giữ bóng mà không chạy bước",
     place: "home",
@@ -92,6 +100,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "wall-pass",
+    level: "basic",
     title: "Chuyền vào tường",
     goal: "Chuyền nhanh, thẳng và đúng tầm ngực",
     place: "home",
@@ -110,6 +119,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "layup",
+    level: "basic",
     title: "Lên rổ hai tay",
     goal: "Ghi điểm từ cả bên phải và bên trái",
     place: "hoop",
@@ -128,6 +138,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "form-shooting",
+    level: "basic",
     title: "Ném gần rổ, sửa tư thế",
     goal: "Có một động tác ném đúng và giống nhau mỗi lần",
     place: "hoop",
@@ -146,6 +157,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "catch-and-shoot",
+    level: "basic",
     title: "Bắt bóng rồi ném",
     goal: "Ném được ngay khi nhận bóng",
     place: "hoop",
@@ -164,6 +176,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "mikan",
+    level: "basic",
     title: "Ném dưới rổ liên tục hai bên",
     goal: "Kết thúc gần rổ nhanh bằng cả hai tay",
     place: "hoop",
@@ -182,6 +195,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: "box-out",
+    level: "basic",
     title: "Box out và bắt bóng bật bảng",
     goal: "Giành bóng nhờ vị trí, không cần cao hơn",
     place: "hoop",
@@ -197,5 +211,195 @@ export const DRILLS: Drill[] = [
     goodSign: "Bóng chạm đất trước mặt bạn mà người kia vẫn ở sau lưng.",
     positions: ["pf", "c"],
     video: { id: "NiwfyUgomJE", channel: "Coach Ashworth" },
+  },
+  {
+    id: "hesitation",
+    level: "advanced",
+    title: "Hesitation: khựng lại rồi tăng tốc",
+    goal: "Đổi nhịp để vượt người kèm mà không cần đổi tay",
+    place: "home",
+    minutes: 10,
+    gear: "1 quả bóng, 1 vật làm mốc hoặc 1 người đứng kèm",
+    steps: [
+      "Dẫn bóng tới người kèm với tốc độ vừa phải.",
+      "Khựng lại, dựng người lên, mắt nhìn rổ như sắp ném.",
+      "Người kèm vừa đứng thẳng thì hạ vai và gối xuống thấp.",
+      "Bước dài, đẩy bóng ra trước và tăng tốc đi qua.",
+    ],
+    reps: "8 lần mỗi tay, 3 lượt.",
+    goodSign: "Người kèm đứng thẳng lên hoặc khựng lại trước khi bạn đi qua.",
+    positions: ["pg", "sg"],
+    video: { id: "0tBylXNhGMo", channel: "THINCPRO Basketball" },
+  },
+  {
+    id: "legs-back-dribble",
+    level: "advanced",
+    title: "Đổi tay qua chân, sau lưng",
+    goal: "Đổi hướng mà người kèm khó với tới bóng",
+    place: "home",
+    minutes: 10,
+    gear: "1 quả bóng, chỗ đứng khoảng 2 mét vuông",
+    steps: [
+      "Đứng chân trước chân sau, hạ thấp người, dẫn bóng tay phải.",
+      "Đập bóng chéo qua giữa hai chân, tay trái đón bên kia.",
+      "Tay trái kéo bóng vòng sau lưng rồi đẩy sang tay phải.",
+      "Nối hai động tác thành một chuỗi, mắt luôn nhìn lên.",
+    ],
+    reps: "30 giây mỗi lượt, 4 lượt. Nghỉ 20 giây giữa các lượt.",
+    goodSign: "Bóng không chạm vào chân và bạn không phải nhìn xuống.",
+    positions: ["pg", "sg"],
+    video: { id: "qU-8F8fWRcE", channel: "Dan White" },
+  },
+  {
+    id: "pull-up",
+    level: "advanced",
+    title: "Pull-up: đang dẫn dừng lại ném",
+    goal: "Ném được ngay khi người kèm lùi sâu để chặn đường lên rổ",
+    place: "hoop",
+    minutes: 15,
+    gear: "1 quả bóng, 1 rổ",
+    steps: [
+      "Dẫn bóng nhanh về phía rổ.",
+      "Đập mạnh nhịp cuối, đặt chân trái rồi chân phải để dừng, gom bóng.",
+      "Bật thẳng lên và thả bóng ở điểm cao nhất.",
+      "Đáp xuống đúng chỗ vừa bật, tay vẫn giữ trên cao.",
+    ],
+    reps: "5 quả ở mỗi chỗ, 4 chỗ quanh rổ.",
+    goodSign: "Bạn đáp xuống đúng chỗ đã bật lên.",
+    positions: ["pg", "sg", "sf"],
+    video: { id: "N2TpT0PYVA8", channel: "SportsEdTV Basketball Training" },
+  },
+  {
+    id: "step-back",
+    level: "advanced",
+    title: "Step-back: bước lùi rồi ném",
+    goal: "Tạo khoảng trống để ném khi bị kèm sát",
+    place: "hoop",
+    minutes: 15,
+    gear: "1 quả bóng, 1 rổ",
+    steps: [
+      "Dẫn bóng thẳng vào người kèm để ép họ lùi.",
+      "Cắm chân trái xuống sát người kèm, chùng gối.",
+      "Đạp chân trái bật lùi một bước dài, gom bóng lại.",
+      "Đứng vững hai chân rồi nhảy ném ngay.",
+    ],
+    reps: "Vào 5 quả ở mỗi chỗ, 3 chỗ.",
+    goodSign: "Bạn cách người kèm hơn một sải tay và không ngả người khi ném.",
+    positions: ["pg", "sg", "sf"],
+    video: { id: "mnN-DPBPMrQ", channel: "BBALLBREAKDOWN" },
+  },
+  {
+    id: "floater",
+    level: "advanced",
+    title: "Floater, đẩy bóng qua đầu người cao",
+    goal: "Ghi điểm trước mặt người kèm cao mà không cần vào sát rổ",
+    place: "hoop",
+    minutes: 10,
+    gear: "1 quả bóng, 1 rổ, có người đứng chắn thì tốt hơn",
+    steps: [
+      "Dẫn bóng thẳng về phía rổ, nhìn xem người kèm đứng ở đâu.",
+      "Gom bóng, bước chân phải, chân trái, rồi bật sớm bằng chân trái.",
+      "Đẩy bóng lên cao bằng một tay, không gập cổ tay.",
+      "Để bóng bay vòng cao qua tay người kèm rồi rơi xuống rổ.",
+    ],
+    reps: "Vào 8 quả ở giữa, rồi 5 quả mỗi bên, 2 lượt.",
+    goodSign: "Bóng rơi gần như thẳng xuống rổ và ít xoáy.",
+    positions: ["pg", "sg"],
+    video: { id: "m2XrJ2aUnSw", channel: "Grizzlies Youth Basketball" },
+  },
+  {
+    id: "euro-step",
+    level: "advanced",
+    title: "Euro step, bước lách hai bên",
+    goal: "Lách qua người kèm đang chờ trước rổ",
+    place: "hoop",
+    minutes: 15,
+    gear: "1 quả bóng, 1 rổ, 1 vật làm mốc hoặc 1 người đứng chắn",
+    steps: [
+      "Dẫn bóng chạy thẳng vào người kèm.",
+      "Gom bóng và bước dài sang phải để người kèm chạy theo.",
+      "Đạp mạnh chân phải, bước dài sang trái để qua người kèm.",
+      "Bật lên bằng chân trái và đưa bóng vào bảng.",
+    ],
+    reps: "Đi bộ 5 lần cho quen nhịp, rồi chạy 8 lần mỗi hướng, 2 lượt.",
+    goodSign: "Người kèm đã nghiêng sang phải trước khi bạn bước sang trái.",
+    positions: ["pg", "sg", "sf"],
+    video: { id: "XiP00ajy1tw", channel: "Better Basketball Training" },
+  },
+  {
+    id: "up-and-under",
+    level: "advanced",
+    title: "Up and under, giả ném rồi chui qua",
+    goal: "Làm người kèm nhảy lên rồi lách qua để ghi điểm",
+    place: "hoop",
+    minutes: 10,
+    gear: "1 quả bóng, 1 rổ, có người kèm thì tốt hơn",
+    steps: [
+      "Đứng quay lưng về rổ, xoay trên chân trái để quay mặt lại.",
+      "Giơ bóng lên như sắp ném để người kèm nhảy.",
+      "Hạ thấp người, bước chân phải qua bên cạnh người kèm.",
+      "Bật lên và đưa bóng vào bảng bằng tay phải.",
+    ],
+    reps: "8 lần mỗi bên, 2 lượt.",
+    goodSign: "Người kèm nhảy lên trước và chân trụ của bạn không trượt đi.",
+    positions: ["pf", "c"],
+    video: { id: "PIqvdG1HpoA", channel: "Grizzlies Youth Basketball" },
+  },
+  {
+    id: "fadeaway",
+    title: "Fadeaway, ném ngả người ra sau",
+    level: "advanced",
+    goal: "Ném được khi người kèm cao hơn đang áp sát",
+    place: "hoop",
+    minutes: 15,
+    gear: "1 quả bóng, 1 rổ, có người đứng kèm thì tốt hơn",
+    steps: [
+      "Đứng quay lưng về rổ, chùng gối, giữ chắc bóng bằng hai tay.",
+      "Lấy chân trái làm trụ, xoay người để quay mặt về rổ.",
+      "Bật lên và hơi lùi ra sau, thả bóng ở điểm cao nhất.",
+      "Tiếp đất bằng cả hai chân, giữ tay ném trên cao.",
+    ],
+    reps: "Tập đứng gần rổ trước. 5 quả mỗi bên, 3 lượt.",
+    goodSign: "Bạn tiếp đất vững và không phải bước thêm để giữ thăng bằng.",
+    positions: ["sg", "sf", "pf"],
+    video: { id: "HPWTkYgKWAk", channel: "Grizzlies Youth Basketball" },
+  },
+  {
+    id: "hook-shot",
+    title: "Hook shot, ném vòng tay qua đầu",
+    level: "advanced",
+    goal: "Ghi điểm gần rổ khi có người cao đứng sau lưng",
+    place: "hoop",
+    minutes: 10,
+    gear: "1 quả bóng, 1 rổ",
+    steps: [
+      "Đứng quay lưng về rổ, chùng gối, giữ bóng xa người kèm.",
+      "Bước chân trái sang ngang, xoay người cho vai trái hướng về rổ.",
+      "Bật bằng chân trái, đưa tay phải vòng lên cao rồi gập cổ tay thả bóng.",
+      "Đáp xuống bằng hai chân, quay mặt về rổ và sẵn sàng bắt bóng bật ra.",
+    ],
+    reps: "Vào 5 quả tay phải, rồi đổi ngược lại cho tay trái. 3 lượt.",
+    goodSign: "Vai trái chỉ vào rổ lúc bóng rời tay, và bóng bay cao hơn tay người kèm.",
+    positions: ["pf", "c"],
+    video: { id: "Oq2V-7cv0R4", channel: "Shot Science Basketball" },
+  },
+  {
+    id: "drop-step",
+    title: "Drop step, bước sâu vào rổ",
+    level: "advanced",
+    goal: "Vượt qua người kèm sau lưng chỉ bằng một bước chân",
+    place: "hoop",
+    minutes: 10,
+    gear: "1 quả bóng, 1 rổ, có người đứng kèm thì tốt hơn",
+    steps: [
+      "Quay lưng về rổ, hạ thấp người và xem người kèm đang lệch về bên nào.",
+      "Bước sâu chân trái ra sau, về phía rổ, qua khỏi chân người kèm.",
+      "Đập mạnh một nhịp bằng hai tay, rồi nhảy đặt hai chân hướng về rổ.",
+      "Bật lên bằng cả hai chân, đưa bóng chạm bảng vào rổ.",
+    ],
+    reps: "5 lần mỗi bên, 3 lượt.",
+    goodSign: "Sau bước chân đầu tiên, người kèm đã nằm sau lưng bạn.",
+    positions: ["pf", "c"],
+    video: { id: "aCyfGMa0gkw", channel: "Basketball Coach Allen" },
   },
 ];

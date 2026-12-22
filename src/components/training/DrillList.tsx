@@ -12,17 +12,31 @@ const PLACES: { id: Drill["place"] | "all"; label: string }[] = [
   { id: "hoop", label: "🏀 Cần rổ" },
 ];
 
+const LEVELS: { id: Drill["level"]; label: string }[] = [
+  { id: "basic", label: "Cơ bản" },
+  { id: "advanced", label: "Nâng cao" },
+];
+
 export function DrillList() {
+  const [level, setLevel] = useState<Drill["level"]>("basic");
   const [position, setPosition] = useState<PositionId | "all">("all");
   const [place, setPlace] = useState<Drill["place"] | "all">("all");
   const shown = DRILLS.filter(
     (d) =>
+      d.level === level &&
       (position === "all" || d.positions.includes(position)) &&
       (place === "all" || d.place === place),
   );
 
   return (
     <div>
+      <div role="group" aria-label="Mức độ" className="mb-2 flex gap-2">
+        {LEVELS.map((l) => (
+          <Choice key={l.id} active={level === l.id} onClick={() => setLevel(l.id)}>
+            {l.label}
+          </Choice>
+        ))}
+      </div>
       <div role="group" aria-label="Vị trí" className="flex gap-1.5">
         <Choice active={position === "all"} onClick={() => setPosition("all")}>
           Cả 5
@@ -41,7 +55,9 @@ export function DrillList() {
         ))}
       </div>
       <p className="mt-4 mb-2 text-[13px] font-bold text-ink/55" aria-live="polite">
-        {shown.length} bài tập
+        {shown.length > 0
+          ? `${shown.length} bài tập, bấm vào bài để xem động tác 3D`
+          : "Chưa có bài nào khớp, bạn thử bỏ bớt một lựa chọn."}
       </p>
       <ul className="flex flex-col gap-2.5">
         {shown.map((d) => (

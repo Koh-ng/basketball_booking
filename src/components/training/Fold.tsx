@@ -3,15 +3,20 @@ export function Fold({
   title,
   text,
   media,
+  onToggle,
   children,
 }: {
   title: string;
   text: string;
   media?: React.ReactNode;
+  onToggle?: (open: boolean) => void;
   children: React.ReactNode;
 }) {
   return (
-    <details className="group rounded-2xl border border-ink/8 bg-white">
+    <details
+      onToggle={onToggle && ((e) => onToggle(e.currentTarget.open))}
+      className="group rounded-2xl border border-ink/8 bg-white"
+    >
       <summary className="flex cursor-pointer list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
         {media}
         <span className="min-w-0 flex-1">
