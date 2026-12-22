@@ -5,8 +5,6 @@ import { getSettings } from "@/lib/settings";
 import { deleteHostProfileAction, setDefaultHostAction } from "../actions";
 import { HostProfileForm } from "./HostProfileForm";
 
-export const dynamic = "force-dynamic";
-
 export default async function HostProfilesPage() {
   await requireAdmin();
   const [hosts, settings] = await Promise.all([

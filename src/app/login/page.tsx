@@ -1,12 +1,7 @@
 import Link from "next/link";
-import { db } from "@/db";
-import { members } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { getCurrentMember } from "@/lib/memberAuth";
+import { getCachedMembers, getViewer } from "@/lib/cached";
 import { memberLogoutAction } from "../memberActions";
 import { LoginForm } from "./LoginForm";
-
-export const dynamic = "force-dynamic";
 
 export default async function LoginPage({
   searchParams,
@@ -15,10 +10,11 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   const nextPath = next && next.startsWith("/") ? next : "/";
-  const [me, activeMembers] = await Promise.all([
-    getCurrentMember(),
-    db.select().from(members).where(eq(members.active, true)).orderBy(members.name),
-  ]);
+  const [me, allMembers] = await Promise.all([getViewer(), getCachedMembers()]);
+  // Chỉ gửi id + tên xuống trình duyệt.
+  const activeMembers = allMembers
+    .filter((m) => m.active)
+    .map(({ id, name }) => ({ id, name }));
 
   return (
     <div>

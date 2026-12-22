@@ -2,13 +2,12 @@
 
 import { useActionState } from "react";
 import { memberLoginAction } from "../memberActions";
-import type { Member } from "@/db/schema";
 
 export function LoginForm({
   members,
   next,
 }: {
-  members: Member[];
+  members: { id: number; name: string }[];
   next: string;
 }) {
   const [state, formAction, pending] = useActionState(memberLoginAction, null);

@@ -1,14 +1,11 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import type { Event } from "@/db/schema";
+import { getHistoryData } from "@/lib/cached";
 import { formatDateVN, formatMonthVN } from "@/lib/dates";
-import {
-  isEventFinished,
-  listEventsSummary,
-} from "@/lib/events";
+import { isEventFinished } from "@/lib/events";
 import { formatVND } from "@/lib/money";
 import { STATUS_BADGE, STATUS_LABEL } from "@/lib/status";
-
-export const dynamic = "force-dynamic";
 
 type HistoryRow = {
   event: Event;
@@ -94,7 +91,8 @@ function MonthGroups({
 }
 
 export default async function HistoryPage() {
-  const rows = await listEventsSummary();
+  await connection();
+  const rows = await getHistoryData();
 
   // Tính theo giờ thực tế VN: buổi hôm nay đã quá giờ kết thúc là "đã qua"
   // Buổi sắp tới: gần nhất trên đầu, các Chủ nhật sau xếp dần xuống dưới

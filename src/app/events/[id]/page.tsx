@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import {
   PaymentSection,
@@ -7,22 +8,14 @@ import {
 } from "@/components/PaymentSection";
 import { VoteLockNotice } from "@/components/VoteLockNotice";
 import { VotePanel } from "@/components/VotePanel";
+import { getEventPageData, getViewer } from "@/lib/cached";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { formatDateVN, voteDeadlineLabel } from "@/lib/dates";
-import {
-  getEventById,
-  getEventVotes,
-  isEventFinished,
-  voteLockState,
-} from "@/lib/events";
-import { bankInfoFromHost, getEffectiveHost } from "@/lib/hostProfiles";
-import { getCurrentMember } from "@/lib/memberAuth";
+import { isEventFinished, voteLockState } from "@/lib/events";
+import { bankInfoFromHost } from "@/lib/hostProfiles";
 import { formatVND, perPersonAmount } from "@/lib/money";
-import { getSettings } from "@/lib/settings";
 import { STATUS_BADGE, STATUS_LABEL } from "@/lib/status";
 import { BANK_APPS, vietQrDeepLink, vietQrUrl } from "@/lib/vietqr";
-
-export const dynamic = "force-dynamic";
 
 export default async function EventDetailPage({
   params,
@@ -30,21 +23,19 @@ export default async function EventDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [event, me, settings] = await Promise.all([
-    getEventById(Number(id)),
-    getCurrentMember(),
-    getSettings(),
+  await connection();
+  const [found, me] = await Promise.all([
+    getEventPageData(Number(id)),
+    getViewer(),
   ]);
-  if (!event) notFound();
+  if (!found) notFound();
+  const { data, host } = found;
+  const { event } = data;
 
   // Buổi đã chốt tiền -> hiện QR chuyển khoản ngay tại trang này
   const payable =
     (event.status === "settled" || event.status === "completed") &&
     event.totalCost != null;
-  const [data, host] = await Promise.all([
-    getEventVotes(event),
-    payable ? getEffectiveHost(event.hostId, settings.defaultHostId) : null,
-  ]);
   const going = data.rows.filter((r) => r.going === true);
   const myRow = me ? (data.rows.find((r) => r.member.id === me.id) ?? null) : null;
   const per = event.totalCost

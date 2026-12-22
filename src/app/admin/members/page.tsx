@@ -5,8 +5,6 @@ import { requireAdmin } from "@/lib/auth";
 import { addMemberAction } from "../actions";
 import { MemberRow } from "./MemberRow";
 
-export const dynamic = "force-dynamic";
-
 export default async function MembersPage() {
   await requireAdmin();
   const allMembers = await db.select().from(members).orderBy(members.name);

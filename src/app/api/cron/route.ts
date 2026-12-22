@@ -1,4 +1,6 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import { PUBLIC_DATA_TAG } from "@/lib/cached";
 import { vnWeekday } from "@/lib/dates";
 import { sendAdminEmail, type SendEmailResult } from "@/lib/email";
 import {
@@ -22,8 +24,6 @@ import {
 } from "@/lib/messages";
 import { getSettings } from "@/lib/settings";
 import { APP_URL } from "@/lib/venue";
-
-export const dynamic = "force-dynamic";
 
 function emailStatus(result: SendEmailResult): string {
   return result.ok ? "sent" : `skipped (${result.error})`;
@@ -261,5 +261,6 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  revalidateTag(PUBLIC_DATA_TAG, { expire: 0 });
   return NextResponse.json({ ok: true, weekday, actions });
 }
