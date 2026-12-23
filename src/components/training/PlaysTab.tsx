@@ -4,7 +4,7 @@ import { PlayDiagram, type Speed } from "@/components/training/PlayDiagram";
 import { PlayThumb } from "@/components/training/PlayThumb";
 import { KIND_LABEL, PLAYS, type Play } from "@/content/training/plays";
 
-const SIZES = [2, 3, 4] as const;
+const SIZES = [2, 3, 4, 5] as const;
 
 export function PlaysTab({
   play,
@@ -15,6 +15,7 @@ export function PlaysTab({
 }) {
   // Giữ ở đây để đổi tình huống vẫn còn tốc độ đã chọn.
   const [speed, setSpeed] = useState<Speed>(1);
+  const sameSize = PLAYS.filter((p) => p.size === play.size);
   return (
     <div>
       <div role="group" aria-label="Số người" className="flex gap-2">
@@ -28,8 +29,12 @@ export function PlaysTab({
           </Choice>
         ))}
       </div>
-      <div role="group" aria-label="Tình huống" className="mt-2 grid grid-cols-4 gap-1.5">
-        {PLAYS.filter((p) => p.size === play.size).map((p) => {
+      <div
+        role="group"
+        aria-label="Tình huống"
+        className={`mt-2 grid gap-1.5 ${sameSize.length > 4 ? "grid-cols-3" : "grid-cols-4"}`}
+      >
+        {sameSize.map((p) => {
           const active = p === play;
           return (
             <button

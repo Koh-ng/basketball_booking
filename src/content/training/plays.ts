@@ -1,8 +1,8 @@
 /**
- * Tình huống 2vs2, 3vs3, 4vs4 cho trang Training.
+ * Tình huống 2vs2 đến 5vs5 cho trang Training.
  *
  * Toạ độ tính theo nửa sân rộng 100, rổ ở phía trên tại (50, 10.5).
- * `o1`…`o4` là đội công, `x1`…`x4` là đội thủ. Mỗi bước chỉ ghi những gì thay
+ * `o1`…`o5` là đội công, `x1`…`x5` là đội thủ. Mỗi bước chỉ ghi những gì thay
  * đổi so với bước trước; đường chạy, dẫn bóng và chuyền được vẽ tự động.
  */
 export type Point = readonly [x: number, y: number];
@@ -11,10 +11,12 @@ export type PlayerId =
   | "o2"
   | "o3"
   | "o4"
+  | "o5"
   | "x1"
   | "x2"
   | "x3"
-  | "x4";
+  | "x4"
+  | "x5";
 
 export type Move = {
   to: Point;
@@ -33,7 +35,7 @@ export type Step = {
 
 export type Play = {
   slug: string;
-  size: 2 | 3 | 4;
+  size: 2 | 3 | 4 | 5;
   kind: "attack" | "defense";
   title: string;
   lesson: string;
@@ -575,6 +577,376 @@ export const PLAYS: Play[] = [
     ],
     when: "Đối thủ nhanh hơn nhưng ném xa không tốt, hoặc đội bạn đang mệt.",
     mistake: "Chỉ người gần bóng di chuyển. Cả bốn người phải trượt cùng lúc với đường chuyền.",
+  },
+  {
+    slug: "five-out-cut",
+    size: 5,
+    kind: "attack",
+    title: "Năm người đứng ngoài, cắt và lấp",
+    lesson: "Chuyền, cắt, người kế bên lấp chỗ",
+    cover: 3,
+    start: {
+      text: "Cả năm người đứng ngoài vạch 3 điểm: một ở đỉnh, hai ở cánh, hai ở góc. Dưới rổ để trống.",
+      ball: "o1",
+      positions: {
+        o1: [50, 66],
+        o2: [86, 46],
+        o3: [14, 46],
+        o4: [92, 14],
+        o5: [8, 14],
+        x1: [50, 56],
+        x2: [76, 38],
+        x3: [24, 38],
+        x4: [80, 16],
+        x5: [20, 16],
+      },
+    },
+    steps: [
+      {
+        text: "Số 1 chuyền cho số 2 ở cánh.",
+        ball: "o2",
+      },
+      {
+        text: "Số 1 cắt thẳng vào rổ. Trống thì số 2 chuyền ngay.",
+        moves: {
+          o1: { to: [52, 22], via: [38, 44] },
+          x1: { to: [58, 31] },
+        },
+      },
+      {
+        text: "Không có bóng, số 1 chạy ra góc trái. Số 5 lên cánh, số 3 lên đỉnh để lấp chỗ.",
+        moves: {
+          o1: { to: [8, 14], via: [28, 12] },
+          x1: { to: [20, 16] },
+          o5: { to: [14, 46], via: [4, 32] },
+          x5: { to: [24, 38] },
+          o3: { to: [50, 66], via: [24, 64] },
+          x3: { to: [50, 56] },
+        },
+      },
+      {
+        text: "Số 2 chuyền lên đỉnh cho số 3. Năm chỗ lại đủ người, làm lại từ đầu.",
+        ball: "o3",
+      },
+    ],
+    when: "Đội mới ghép, chưa có bài nào. Ai cũng chơi được vì chỉ cần nhớ: chuyền, cắt, lấp chỗ.",
+    mistake: "Cắt xong đứng lại dưới rổ, hoặc không ai lên lấp nên đỉnh bị bỏ trống.",
+  },
+  {
+    slug: "horns",
+    size: 5,
+    kind: "attack",
+    title: "Horns: screen ở đỉnh",
+    lesson: "Một người lăn vào rổ, một người ở lại ngoài",
+    cover: 3,
+    start: {
+      text: "Số 4 và số 5 đứng hai góc trên của hình thang, số 2 và số 3 ở hai góc sân. Nhìn từ trên giống hai cái sừng.",
+      ball: "o1",
+      positions: {
+        o1: [50, 66],
+        o2: [92, 14],
+        o3: [8, 14],
+        o4: [37, 40],
+        o5: [63, 40],
+        x1: [50, 56],
+        x2: [80, 17],
+        x3: [20, 17],
+        x4: [40, 30],
+        x5: [60, 30],
+      },
+    },
+    steps: [
+      {
+        text: "Số 5 lên đặt screen cho số 1.",
+        moves: {
+          o5: { to: [60, 54], via: [74, 50], screen: true },
+          x5: { to: [66, 43] },
+        },
+      },
+      {
+        text: "Số 1 dẫn bóng sát vai số 5. X1 bị kẹt, X5 phải ra chặn.",
+        moves: {
+          o1: { to: [73, 46], via: [70, 66] },
+          x1: { to: [56, 64] },
+          x5: { to: [72, 35] },
+        },
+      },
+      {
+        text: "Số 5 lăn vào rổ, số 4 bước ra ngoài vạch 3 điểm. X4 chỉ chọn được một người, ở đây X4 lùi xuống chặn số 5.",
+        moves: {
+          o5: { to: [54, 22], via: [52, 40] },
+          o4: { to: [34, 60] },
+          x4: { to: [46, 29] },
+          x1: { to: [66, 58] },
+        },
+      },
+      {
+        text: "Số 4 không còn ai kèm nên số 1 chuyền cho số 4.",
+        ball: "o4",
+      },
+      {
+        text: "Số 4 ném trước khi X4 kịp chạy ra. Nếu X4 đã theo số 4 từ đầu thì số 1 chuyền cho số 5.",
+        ball: "rim",
+        moves: {
+          x4: { to: [50, 40] },
+        },
+      },
+    ],
+    when: "Đội có một người chạy vào rổ tốt và một người cao ném được từ ngoài.",
+    mistake: "Số 4 và số 5 cùng lăn vào rổ, làm chật đường và không còn ai để chuyền ra.",
+  },
+  {
+    slug: "stagger-screen",
+    size: 5,
+    kind: "attack",
+    title: "Hai screen liên tiếp",
+    lesson: "Giúp người ném giỏi thoát người kèm",
+    cover: 2,
+    start: {
+      text: "Số 1 cầm bóng. Số 2 là người ném giỏi, đang bị kèm ở góc trái.",
+      ball: "o1",
+      positions: {
+        o1: [64, 64],
+        o2: [8, 18],
+        o3: [92, 16],
+        o4: [42, 36],
+        o5: [58, 40],
+        x1: [62, 54],
+        x2: [19, 17],
+        x3: [80, 18],
+        x4: [44, 25],
+        x5: [60, 29],
+      },
+    },
+    steps: [
+      {
+        text: "Số 4 và số 5 sang trái, đặt hai screen cách nhau vài bước.",
+        moves: {
+          o4: { to: [24, 27], screen: true },
+          o5: { to: [36, 43], screen: true },
+          x4: { to: [35, 21] },
+          x5: { to: [38, 32] },
+        },
+      },
+      {
+        text: "Số 2 chạy sát vai từng người để lên đỉnh. X2 vướng screen đầu, vừa thoát ra lại gặp screen thứ hai.",
+        moves: {
+          o2: { to: [42, 62], via: [20, 44] },
+          x2: { to: [25, 38], via: [12, 32] },
+        },
+      },
+      {
+        text: "Số 1 chuyền ngay khi số 2 vừa chạy qua screen thứ hai.",
+        ball: "o2",
+      },
+      {
+        text: "Số 2 ném. Nếu X5 lao ra cản thì số 5 trống, chuyền cho số 5.",
+        ball: "rim",
+      },
+    ],
+    when: "Cần một cú ném 3 điểm cho người ném tốt nhất đội.",
+    mistake: "Hai screen đứng sát nhau quá, người kèm chỉ cần vòng một lần là qua cả hai.",
+  },
+  {
+    slug: "beat-zone",
+    size: 5,
+    kind: "attack",
+    title: "Phá thủ khu vực 2-3",
+    lesson: "Đưa bóng vào giữa vùng thủ",
+    cover: 2,
+    start: {
+      text: "Đối thủ đứng 2-3: hai người trên, ba người dưới. Khoảng trống nằm ở giữa, quanh vạch ném phạt.",
+      ball: "o1",
+      positions: {
+        o1: [50, 66],
+        o2: [86, 46],
+        o3: [14, 46],
+        o4: [92, 14],
+        o5: [34, 12],
+        x1: [38, 49],
+        x2: [62, 49],
+        x3: [24, 26],
+        x4: [76, 25],
+        x5: [50, 23],
+      },
+    },
+    steps: [
+      {
+        text: "Số 1 chuyền sang cánh, cả vùng thủ trượt theo bóng.",
+        ball: "o2",
+        moves: {
+          x2: { to: [78, 36] },
+          x1: { to: [57, 48] },
+          x4: { to: [80, 21] },
+          x5: { to: [62, 20] },
+          x3: { to: [40, 24] },
+        },
+      },
+      {
+        text: "Số 5 chạy từ dưới rổ lên vạch ném phạt, đúng chỗ không ai giữ.",
+        moves: {
+          o5: { to: [52, 37], via: [52, 16] },
+        },
+      },
+      {
+        text: "Số 2 chuyền vào cho số 5. Số 5 bắt bóng rồi quay mặt về rổ.",
+        ball: "o5",
+      },
+      {
+        text: "X5 phải bước lên chặn, X3 lùi vào giữ rổ. Cả cánh trái chỉ còn số 3.",
+        moves: {
+          x5: { to: [56, 27] },
+          x3: { to: [44, 18] },
+          o3: { to: [12, 34] },
+        },
+      },
+      {
+        text: "Số 5 chuyền ra cho số 3 đang trống.",
+        ball: "o3",
+      },
+      {
+        text: "Số 3 ném trước khi X3 chạy ra tới nơi.",
+        ball: "rim",
+        moves: {
+          x3: { to: [30, 30] },
+        },
+      },
+    ],
+    when: "Đối thủ đứng khu vực và đội bạn cứ chuyền vòng ngoài mà không vào được.",
+    mistake: "Dẫn bóng vào giữa ba người thủ. Chuyền nhanh hơn dẫn, và vùng thủ sợ nhất đường chuyền vào giữa.",
+  },
+  {
+    slug: "zone-2-3",
+    size: 5,
+    kind: "defense",
+    title: "Thủ khu vực 2-3",
+    lesson: "Hai người trên, ba người giữ gần rổ",
+    cover: 1,
+    start: {
+      text: "X1 và X2 giữ phía trên, X3, X5, X4 giữ phía dưới. Mỗi người lo một vùng, không chạy theo người.",
+      ball: "o1",
+      positions: {
+        o1: [50, 66],
+        o2: [88, 44],
+        o3: [12, 44],
+        o4: [92, 13],
+        o5: [50, 38],
+        x1: [40, 51],
+        x2: [60, 51],
+        x3: [26, 26],
+        x4: [74, 26],
+        x5: [50, 24],
+      },
+    },
+    steps: [
+      {
+        text: "Bóng sang cánh phải. X2 ra chặn, X1 lùi vào che số 5 ở giữa, hàng dưới trượt sang phải.",
+        ball: "o2",
+        moves: {
+          x1: { to: [56, 49] },
+          x2: { to: [78, 41] },
+          x3: { to: [38, 24] },
+          x4: { to: [80, 22] },
+          x5: { to: [58, 21] },
+        },
+      },
+      {
+        text: "Bóng xuống góc. X4 ra chặn, X5 trượt sang che bên cạnh rổ, X3 vào giữ dưới rổ.",
+        ball: "o4",
+        moves: {
+          x1: { to: [59, 44] },
+          x2: { to: [77, 34] },
+          x3: { to: [47, 20] },
+          x4: { to: [81, 15] },
+          x5: { to: [66, 18] },
+        },
+      },
+      {
+        text: "Bóng trở lại cánh. X2 bước ra, mọi người trượt về chỗ vừa rồi.",
+        ball: "o2",
+        moves: {
+          x1: { to: [56, 49] },
+          x2: { to: [78, 41] },
+          x3: { to: [38, 24] },
+          x4: { to: [80, 22] },
+          x5: { to: [58, 21] },
+        },
+      },
+      {
+        text: "Bóng về đỉnh, cả đội trở lại hình 2-3 ban đầu.",
+        ball: "o1",
+        moves: {
+          x1: { to: [40, 51] },
+          x2: { to: [60, 51] },
+          x3: { to: [26, 26] },
+          x4: { to: [74, 26] },
+          x5: { to: [50, 24] },
+        },
+      },
+    ],
+    when: "Đối thủ hay đột phá nhưng ném xa không tốt, hoặc đội bạn có người cao đứng dưới rổ.",
+    mistake: "Bỏ trống khoảng giữa quanh vạch ném phạt. Bóng vào được đó là cả vùng thủ bị vỡ.",
+  },
+  {
+    slug: "pick-and-roll-defense",
+    size: 5,
+    kind: "defense",
+    title: "Thủ pick and roll cả đội",
+    lesson: "Người ở xa bóng vào giúp rồi về",
+    cover: 3,
+    start: {
+      text: "Số 1 cầm bóng, số 5 chuẩn bị lên đặt screen. Ba người còn lại đứng ngoài.",
+      ball: "o1",
+      positions: {
+        o1: [50, 66],
+        o2: [92, 14],
+        o3: [8, 16],
+        o4: [14, 46],
+        o5: [72, 44],
+        x1: [50, 56],
+        x2: [80, 17],
+        x3: [20, 20],
+        x4: [25, 39],
+        x5: [66, 35],
+      },
+    },
+    steps: [
+      {
+        text: "Số 5 lên đặt screen. X5 gọi to “screen” và đứng lùi lại, không lên sát.",
+        moves: {
+          o5: { to: [60, 54], screen: true },
+          x5: { to: [62, 39] },
+        },
+      },
+      {
+        text: "Số 1 dẫn qua screen. X1 chạy vòng đuổi theo, X5 lùi dần để chặn đường vào rổ.",
+        moves: {
+          o1: { to: [73, 48], via: [70, 66] },
+          x1: { to: [63, 64], via: [52, 68] },
+          x5: { to: [67, 34] },
+        },
+      },
+      {
+        text: "Số 5 lăn vào rổ. X4 ở xa bóng nên vào chặn số 5, X3 đứng giữa để trông cả số 3 và số 4.",
+        moves: {
+          o5: { to: [52, 24], via: [48, 42] },
+          x4: { to: [42, 24] },
+          x3: { to: [21, 32] },
+          x1: { to: [68, 39], via: [58, 50] },
+          x5: { to: [62, 27] },
+        },
+      },
+      {
+        text: "X1 đã về trước mặt số 1. X5 quay lại nhận số 5, X4 và X3 chạy về người của mình.",
+        moves: {
+          x5: { to: [57, 15] },
+          x4: { to: [25, 40] },
+          x3: { to: [19, 20] },
+        },
+      },
+    ],
+    when: "Đối thủ gọi pick and roll liên tục và có người lăn vào rổ tốt.",
+    mistake: "Chỉ hai người gần bóng thủ, ba người còn lại đứng nhìn nên người lăn vào rổ luôn trống.",
   },
 ];
 
