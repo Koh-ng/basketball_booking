@@ -3,7 +3,7 @@ import { TrainingFromUrl, TrainingTabs } from "@/components/training/TrainingTab
 
 export const metadata = {
   title: "Training — Bóng Rổ Chủ Nhật",
-  description: "Luật cơ bản, cách chơi từng vị trí, bài tập và sơ đồ 2vs2, 3vs3, 4vs4",
+  description: "Luật cơ bản, cách chơi từng vị trí, bài tập và sơ đồ 2vs2, 3vs3, 4vs4, 5vs5",
 };
 
 export default function TrainingPage() {
