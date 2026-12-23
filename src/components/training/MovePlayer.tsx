@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Choice } from "@/components/training/Choice";
 import { MOVES, type MoveId } from "@/content/training/moves";
 import { placeCamera } from "@/lib/moves3d/camera";
 import type { Camera, Move } from "@/lib/moves3d/move";
@@ -33,11 +34,21 @@ const VIEWS: { label: string; az: number | null }[] = [
   { label: "sau", az: -162 },
 ];
 
+// Cùng các mức với sơ đồ tình huống.
+const SPEEDS = [0.5, 1, 2] as const;
+type Speed = (typeof SPEEDS)[number];
+
+/** Ở mức 1x, động tác chạy nhanh hơn ngoài đời từng này lần. */
+const PACE = 1.5;
+
+/** Mức vừa chọn, mở bài khác thì giữ nguyên. */
+let lastSpeed: Speed = 1;
+
 /** Những gì vòng lặp vẽ cần, để ngoài state cho khỏi render lại mỗi khung hình. */
 type Playback = {
   t: number;
   playing: boolean;
-  slow: boolean;
+  speed: Speed;
   view: number;
   /** Bấm vào một bước thì chạy tới đây rồi dừng. */
   stopAt: number | null;
@@ -66,7 +77,7 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
   const play = useRef<Playback>({
     t: 0,
     playing: true,
-    slow: false,
+    speed: lastSpeed,
     view: 0,
     stopAt: null,
     turn: [0, 0],
@@ -76,7 +87,7 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [slow, setSlow] = useState(false);
+  const [speed, setSpeed] = useState<Speed>(lastSpeed);
   const [view, setView] = useState(0);
   const [turned, setTurned] = useState(false);
 
@@ -112,13 +123,14 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
 
       const tick = (now: number) => {
         frame = requestAnimationFrame(tick);
-        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
         last = now;
         if (!viewer || !canvas?.width) return;
         if (p.playing) {
+          // Đoạn khó vẫn chậm lại một chút, lấy căn để không chậm quá.
           const auto = m.slow?.find(([a, b]) => p.t > a && p.t < b)?.[2] ?? 1;
           const before = p.t;
-          p.t += dt * auto * (p.slow ? 0.45 : 1);
+          p.t += dt * Math.sqrt(auto) * PACE * p.speed;
           if (p.stopAt !== null && p.t >= p.stopAt) {
             p.t = p.stopAt;
             p.stopAt = null;
@@ -151,7 +163,7 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
           s.cam[3],
           s.cam[4],
         ];
-        const k = cam ? 1 - Math.exp(-dt * 5) : 1;
+        const k = cam ? 1 - Math.exp(-dt * 5 * Math.max(1, p.speed)) : 1;
         const from: Camera = cam ?? goal;
         const next = goal.map((g, j) => from[j] + (g - from[j]) * k) as Camera;
         const moving = !cam || next.some((v, j) => Math.abs(v - from[j]) > 0.002);
@@ -318,24 +330,13 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
         <p className="mt-1 text-[13.5px]">{move?.steps[step].tip}</p>
       </div>
 
-      <div className="mt-2 grid grid-cols-[1.15fr_1fr_1.25fr] gap-2">
+      <div className="mt-2 grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => set({ playing: !playing, stopAt: null })}
           className={`${BUTTON} border-ink bg-ink text-white`}
         >
           {playing ? "Tạm dừng" : "Xem tiếp"}
-        </button>
-        <button
-          type="button"
-          aria-pressed={slow}
-          onClick={() => {
-            setSlow(!slow);
-            set({ slow: !slow });
-          }}
-          className={`${BUTTON} ${slow ? "border-brand-dark bg-brand-dark text-white" : PLAIN}`}
-        >
-          Chậm
         </button>
         <button
           type="button"
@@ -348,6 +349,23 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
         >
           Góc: {VIEWS[view].label}
         </button>
+      </div>
+
+      <div role="group" aria-label="Tốc độ" className="mt-2 flex items-center gap-2">
+        <span className="shrink-0 pr-1 text-[13px] font-extrabold text-ink/60">Tốc độ</span>
+        {SPEEDS.map((s) => (
+          <Choice
+            key={s}
+            active={s === speed}
+            onClick={() => {
+              lastSpeed = s;
+              setSpeed(s);
+              set({ speed: s });
+            }}
+          >
+            {s}x
+          </Choice>
+        ))}
       </div>
     </div>
   );
