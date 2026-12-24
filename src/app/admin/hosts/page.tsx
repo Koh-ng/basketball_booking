@@ -1,6 +1,8 @@
-import Link from "next/link";
 import { CollapsibleSection } from "@/components/CollapsibleSection";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { CopyButton } from "@/components/CopyButton";
+import { PageHeader } from "@/components/PageHeader";
+import { btnPlain, field, hint, label } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { sepayWebhookKey } from "@/lib/bankTransactions";
 import { listHostProfiles, MAX_HOST_PROFILES } from "@/lib/hostProfiles";
@@ -20,92 +22,73 @@ export default async function HostProfilesPage() {
 
   return (
     <div>
-      <div className="mb-3.5 flex items-center justify-between">
-        <h1 className="text-[19px] font-extrabold text-ink">🧑‍💼 Quản lý</h1>
-        <Link href="/admin" className="text-[13px] font-bold text-ink/50">
-          ← Quản lý
-        </Link>
-      </div>
-      <p className="mb-3.5 text-[12.5px] font-semibold text-ink/50">
-        Mỗi buổi có thể chọn 1 người quản lý — QR chuyển khoản của buổi đó sẽ
-        link đúng tài khoản người đó. Tối đa {MAX_HOST_PROFILES} người.
-      </p>
-
+      <PageHeader title="Người thu tiền" back={{ href: "/admin", label: "Quản lý" }}
+        text={`Mã QR của mỗi buổi dùng tài khoản của người thu tiền buổi đó. Tối đa ${MAX_HOST_PROFILES} người.`} />
       {hosts.length > 0 && (
-        <form
-          action={setDefaultHostAction}
-          className="mb-3.5 flex items-center gap-2 rounded-2xl border border-ink/8 bg-white p-3.5"
-        >
-          <label className="shrink-0 text-[12.5px] font-bold text-ink/60">
-            Người quản lý mặc định:
+        <form action={setDefaultHostAction} className="mb-5">
+          <label htmlFor="default-host" className={label}>
+            Người thu mặc định
           </label>
-          <select
-            name="defaultHostId"
-            defaultValue={settings.defaultHostId}
-            className="flex-1 rounded-[10px] border border-ink/15 px-2.5 py-2 text-[12.5px]"
-          >
-            <option value="">— Không có —</option>
-            {hosts.map((h) => (
-              <option key={h.id} value={h.id}>
-                {h.name}
-              </option>
-            ))}
-          </select>
-          <button className="shrink-0 rounded-[10px] border border-ink/15 bg-white px-3 py-2 text-[12px] font-bold text-ink hover:bg-ink/3">
-            Lưu
-          </button>
+          <div className="flex gap-2">
+            <select
+              id="default-host"
+              name="defaultHostId"
+              defaultValue={settings.defaultHostId}
+              className={field}
+            >
+              <option value="">Không có</option>
+              {hosts.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name}
+                </option>
+              ))}
+            </select>
+            <button className={`shrink-0 ${btnPlain}`}>Lưu</button>
+          </div>
+          <p className={`mt-1.5 ${hint}`}>Dùng cho buổi chưa chọn người thu riêng.</p>
         </form>
       )}
-      {hosts.length > 0 && (
-        <p className="mb-3.5 -mt-2 text-[11.5px] font-semibold text-ink/40">
-          Buổi nào chưa chọn người quản lý riêng sẽ tự dùng người này.
-        </p>
-      )}
 
-      {webhookKey && (
-        <CollapsibleSection label="🏦 Tự xác nhận tiền vào qua SePay">
-          <div className="rounded-xl border border-ink/8 bg-ink/2 p-3 text-[12.5px] leading-relaxed font-semibold text-ink/60">
-            <p>
-              Ai quét QR và giữ nguyên nội dung chuyển khoản sẽ được tự đánh
-              dấu &quot;Đã nhận&quot;. Khoản nào không rõ của ai sẽ hiện ở
-              trang buổi đó để bạn gán.
-            </p>
-            <p className="mt-2">
-              Vào my.sepay.vn → Webhooks → thêm webhook: sự kiện{" "}
-              <b className="text-ink">Có tiền vào</b>, chọn đúng tài khoản
-              ngân hàng, không lọc theo mã thanh toán, xác thực{" "}
-              <b className="text-ink">API Key</b>, rồi dán 2 thông tin dưới.
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <CopyButton label="📋 Copy URL" text={`${APP_URL}/api/sepay`} />
-              <CopyButton label="🔑 Copy API Key" text={webhookKey} />
-            </div>
-          </div>
-        </CollapsibleSection>
-      )}
-
-      <div className="flex flex-col gap-3.5">
+      <div className="border-t border-ink/10">
         {hosts.map((h) => (
-          <div key={h.id}>
+          <CollapsibleSection
+            key={h.id}
+            label={h.name}
+            text={[h.bankCode, h.bankAccountNo].filter(Boolean).join(" ")}
+          >
             <HostProfileForm initial={h} />
-            <form action={deleteHostProfileAction} className="mt-1.5">
+            <form action={deleteHostProfileAction} className="mt-2.5">
               <input type="hidden" name="hostId" value={h.id} />
-              <button className="w-full rounded-xl border border-danger-border bg-danger-bg py-2.5 text-[12.5px] font-bold text-danger hover:brightness-95">
-                Xoá {h.name}
-              </button>
+              <ConfirmButton label={`Xoá ${h.name}`} question={`Xoá ${h.name} và tài khoản nhận tiền?`} />
             </form>
-          </div>
+          </CollapsibleSection>
         ))}
+        {hosts.length < MAX_HOST_PROFILES && (
+          <CollapsibleSection label="Thêm người thu tiền">
+            <HostProfileForm initial={null} />
+          </CollapsibleSection>
+        )}
+        {webhookKey && (
+          <CollapsibleSection label="Tự xác nhận tiền vào qua SePay">
+            <div className="space-y-2 text-[14px] leading-relaxed font-medium text-ink/75">
+              <p>
+                Ai quét QR và giữ nguyên nội dung chuyển khoản sẽ được tự đánh dấu &quot;Đã
+                nhận&quot;. Khoản nào không rõ của ai sẽ hiện ở trang buổi đó để bạn gán.
+              </p>
+              <p>
+                Vào my.sepay.vn, mục Webhooks, thêm webhook: sự kiện{" "}
+                <b className="text-ink">Có tiền vào</b>, chọn đúng tài khoản ngân hàng, không
+                lọc theo mã thanh toán, xác thực <b className="text-ink">API Key</b>, rồi dán 2
+                thông tin dưới.
+              </p>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <CopyButton label="Copy URL" text={`${APP_URL}/api/sepay`} />
+              <CopyButton label="Copy API Key" text={webhookKey} />
+            </div>
+          </CollapsibleSection>
+        )}
       </div>
-
-      {hosts.length < MAX_HOST_PROFILES && (
-        <div className="mt-3.5">
-          <h2 className="mb-2 text-[13px] font-extrabold text-ink/60">
-            + Thêm người quản lý mới
-          </h2>
-          <HostProfileForm initial={null} />
-        </div>
-      )}
     </div>
   );
 }

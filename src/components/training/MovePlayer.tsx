@@ -63,7 +63,7 @@ const stepAt = (move: Move, t: number) => {
 };
 
 const BUTTON =
-  "h-11 rounded-xl border text-[13.5px] font-extrabold transition active:scale-95";
+  "h-11 rounded-xl border text-[14px] font-extrabold transition active:scale-95";
 const PLAIN = "border-ink/10 bg-white text-ink/75 hover:bg-ink/4";
 
 /**
@@ -271,7 +271,7 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
         ref={stage}
         role="img"
         aria-label="Người mẫu 3D làm động tác"
-        className="relative -mx-4 -mt-3 h-[clamp(280px,54svh,420px)] cursor-grab touch-pan-y overflow-hidden bg-page select-none"
+        className="relative -mx-5 h-[clamp(280px,54svh,420px)] cursor-grab touch-pan-y overflow-hidden bg-page select-none"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = [e.clientX, e.clientY];
@@ -294,7 +294,7 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
         {status === "ready" && !turned && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-white/80 px-2.5 py-0.5 text-[12.5px] text-ink/70"
+            className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-white/80 px-2.5 py-0.5 text-[13px] text-ink/70"
           >
             Kéo ngang để xoay
           </span>
@@ -309,8 +309,8 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
             aria-label={`Bước ${i + 1}: ${s}`}
             aria-current={i === step ? "step" : undefined}
             onClick={() => goTo(i)}
-            className={`flex h-11 flex-col justify-center gap-1.5 text-[12.5px] font-extrabold ${
-              i === step ? "text-ink" : "text-ink/55"
+            className={`flex h-11 flex-col justify-center gap-1.5 text-[13px] font-extrabold ${
+              i === step ? "text-ink" : "text-ink/65"
             }`}
           >
             <span className="block h-1.5 w-full overflow-hidden rounded-full bg-ink/12">
@@ -326,8 +326,8 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
       </div>
 
       <div className="min-h-[92px] pt-1">
-        <p className="text-[15.5px] leading-snug font-extrabold text-ink">{steps[step]}</p>
-        <p className="mt-1 text-[13.5px]">{move?.steps[step].tip}</p>
+        <p className="text-[16px] leading-snug font-extrabold text-ink">{steps[step]}</p>
+        <p className="mt-1 text-[14px]">{move?.steps[step].tip}</p>
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-2">
@@ -352,7 +352,7 @@ export default function MovePlayer({ id, steps }: { id: MoveId; steps: string[] 
       </div>
 
       <div role="group" aria-label="Tốc độ" className="mt-2 flex items-center gap-2">
-        <span className="shrink-0 pr-1 text-[13px] font-extrabold text-ink/60">Tốc độ</span>
+        <span className="shrink-0 pr-1 text-[13px] font-extrabold text-ink/65">Tốc độ</span>
         {SPEEDS.map((s) => (
           <Choice
             key={s}

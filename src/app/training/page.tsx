@@ -9,7 +9,7 @@ export const metadata = {
 export default function TrainingPage() {
   return (
     <div>
-      <h1 className="text-[20px] font-extrabold text-ink">🎯 Training</h1>
+      <h1 className="text-[24px] leading-tight font-extrabold tracking-tight text-ink">Training</h1>
       <Suspense fallback={<TrainingTabs />}>
         <TrainingFromUrl />
       </Suspense>

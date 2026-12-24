@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { btnPrimary, field, label } from "@/components/ui";
 import { changeMemberPinAction } from "../memberActions";
 
 export function ChangePinForm() {
@@ -20,35 +21,37 @@ export function ChangePinForm() {
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-2xl border border-ink/8 bg-white p-4"
+      className="flex flex-col gap-4"
     >
       <div>
-        <label className="block text-[12px] font-bold text-ink/55">
+        <label htmlFor="newPin" className={label}>
           Mã PIN mới (4-6 chữ số)
         </label>
         <input
           type="password"
+          id="newPin"
           name="newPin"
           inputMode="numeric"
           autoComplete="off"
-          className="mt-[5px] w-full rounded-[10px] border border-ink/15 px-3 py-2.5 text-sm font-semibold tracking-widest text-ink"
+          className={`${field} tracking-widest`}
         />
       </div>
       <div>
-        <label className="block text-[12px] font-bold text-ink/55">
+        <label htmlFor="confirmPin" className={label}>
           Nhập lại mã PIN mới
         </label>
         <input
           type="password"
+          id="confirmPin"
           name="confirmPin"
           inputMode="numeric"
           autoComplete="off"
-          className="mt-[5px] w-full rounded-[10px] border border-ink/15 px-3 py-2.5 text-sm font-semibold tracking-widest text-ink"
+          className={`${field} tracking-widest`}
         />
       </div>
 
       {state?.error && (
-        <p className="text-[12.5px] font-semibold text-danger">
+        <p role="alert" className="text-[14px] font-bold text-danger">
           {state.error}
         </p>
       )}
@@ -56,13 +59,13 @@ export function ChangePinForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-1 rounded-xl bg-brand py-3 text-[14px] font-extrabold text-white transition hover:brightness-95 active:scale-[0.98] disabled:opacity-50"
+        className={`w-full ${btnPrimary}`}
       >
         {pending ? "Đang lưu..." : "Đổi mã PIN"}
       </button>
       {showFlash && (
-        <p className="text-center text-[12.5px] font-bold text-success">
-          ✅ Đã đổi mã PIN
+        <p className="text-center text-[14px] font-bold text-success">
+          Đã đổi mã PIN
         </p>
       )}
     </form>

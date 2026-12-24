@@ -26,7 +26,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const btn =
   "flex h-11 items-center justify-center rounded-xl border text-[13px] font-extrabold transition active:scale-95 disabled:opacity-35 disabled:active:scale-100";
 const btnPlain = `${btn} border-ink/10 bg-white text-ink hover:bg-ink/4`;
-const btnMain = `${btn} border-brand-dark bg-brand-dark text-white hover:bg-brand`;
+const btnMain = `${btn} border-brand bg-brand text-white hover:brightness-95`;
 
 /** Sơ đồ nửa sân, chạy từng bước. Đội công là vòng tròn, đội thủ là ô vuông X. */
 export function PlayDiagram({
@@ -211,7 +211,7 @@ export function PlayDiagram({
 
       {!reduced && (
         <div role="group" aria-label="Tốc độ" className="mt-2 flex items-center gap-2">
-          <span className="shrink-0 pr-1 text-[13px] font-extrabold text-ink/60">Tốc độ</span>
+          <span className="shrink-0 pr-1 text-[13px] font-extrabold text-ink/65">Tốc độ</span>
           {SPEEDS.map((s) => (
             <Choice key={s} active={s === speed} onClick={() => onSpeed(s)}>
               {s}x
@@ -220,7 +220,7 @@ export function PlayDiagram({
         </div>
       )}
 
-      <ul className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[11.5px] font-bold text-ink/60">
+      <ul className="mt-3 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[12px] font-bold text-ink/65">
         <Legend label="Đội công">
           <circle cx="12" cy="6" r="4.6" strokeWidth="1.4" className="fill-white stroke-brand-dark" />
         </Legend>

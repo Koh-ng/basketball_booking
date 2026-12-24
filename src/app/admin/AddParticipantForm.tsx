@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef } from "react";
+import { btnPrimary, field } from "@/components/ui";
 import { adminAddParticipantAction } from "./actions";
 
 export function AddParticipantForm({
@@ -31,9 +32,10 @@ export function AddParticipantForm({
           ref={inputRef}
           list={listId}
           name="memberName"
-          placeholder="🔍 Tìm tên để thêm vào buổi..."
+          placeholder="Tìm tên để thêm"
+          aria-label="Tên người muốn thêm vào buổi"
           autoComplete="off"
-          className="flex-1 rounded-lg border border-ink/15 px-2.5 py-1.5 text-[12.5px]"
+          className={field}
         />
         <datalist id={listId}>
           {candidates.map((m) => (
@@ -43,13 +45,13 @@ export function AddParticipantForm({
         <button
           type="submit"
           disabled={pending}
-          className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-[12px] font-bold text-white transition-all duration-150 hover:brightness-95 active:scale-[0.96] disabled:opacity-50"
+          className={`shrink-0 ${btnPrimary}`}
         >
-          {pending ? "Đang thêm..." : "+ Thêm"}
+          {pending ? "Đang thêm..." : "Thêm"}
         </button>
       </div>
       {state?.error && (
-        <p className="text-[11.5px] font-semibold text-danger">
+        <p className="text-[14px] font-bold text-danger">
           {state.error}
         </p>
       )}

@@ -6,9 +6,9 @@ export type FeedbackCategory = "bug" | "feature" | "other";
 export type FeedbackStatus = "new" | "reviewed";
 
 export const FEEDBACK_CATEGORY_LABEL: Record<FeedbackCategory, string> = {
-  bug: "🐛 Báo lỗi",
-  feature: "💡 Đề xuất tính năng",
-  other: "💬 Góp ý khác",
+  bug: "Báo lỗi",
+  feature: "Đề xuất tính năng",
+  other: "Góp ý khác",
 };
 
 export const FEEDBACK_STATUS_LABEL: Record<FeedbackStatus, string> = {

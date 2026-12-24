@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { voteAction } from "@/app/actions";
+import { Icon } from "./Icon";
+import { guestLabel } from "./StatusText";
+import { field, hint, label } from "./ui";
 
 export type MyVote = {
   memberId: number;
@@ -17,6 +20,12 @@ type OptimisticVote = {
   guests: number;
   guestNames: string | null;
 };
+
+const MAX_GUESTS = 5;
+const voteBtn =
+  "flex min-h-[54px] cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] text-[16px] font-extrabold transition active:scale-[0.97]";
+const stepBtn =
+  "flex size-11 cursor-pointer items-center justify-center text-ink disabled:cursor-default disabled:opacity-30";
 
 export function VotePanel({
   eventId,
@@ -40,126 +49,115 @@ export function VotePanel({
     me,
     (state: MyVote, v: OptimisticVote): MyVote => ({ ...state, ...v }),
   );
+  const { going, guests, guestNames } = optimistic;
 
   const vote = (
-    going: boolean,
-    guests: number = 0,
-    guestNames: string | null = null,
+    nextGoing: boolean,
+    nextGuests: number = 0,
+    nextNames: string | null = null,
   ) => {
-    const names = guests > 0 ? guestNames : null;
+    const names = nextGuests > 0 ? nextNames : null;
     setError(null);
     startTransition(async () => {
-      applyVote({ going, guests, guestNames: names });
-      const res = await voteAction(eventId, me.memberId, going, guests, names);
+      applyVote({ going: nextGoing, guests: nextGuests, guestNames: names });
+      const res = await voteAction(eventId, me.memberId, nextGoing, nextGuests, names);
       if (!res.ok) setError(res.error ?? "Có lỗi xảy ra");
     });
   };
 
+  if (locked) {
+    return (
+      <div>
+        <p className="flex items-center gap-2 text-[15px] font-bold text-ink">
+          {going && <Icon name="check" className="text-success" />}
+          {going === null
+            ? `${me.name} chưa vote buổi này`
+            : going
+              ? `${me.name} đã vote đi${guests > 0 ? ` (${guestLabel(optimistic)})` : ""}`
+              : `${me.name} đã vote không đi`}
+        </p>
+        {lockedMessage && <p className={`mt-1 ${hint}`}>{lockedMessage}</p>}
+      </div>
+    );
+  }
+
   return (
-    <div className="rounded-2xl border border-ink/8 bg-white p-4">
-      <p className="mb-2 text-[13px] font-bold text-ink/60">
-        Bạn là <b className="text-ink">{me.name}</b>{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-ink/40 underline decoration-ink/20 underline-offset-2"
+    <div>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          aria-pressed={going === true}
+          onClick={() => vote(true, guests, guestNames)}
+          className={`${voteBtn} ${
+            going === true
+              ? "border-success bg-success-bg text-success"
+              : "border-ink/20 bg-white text-ink hover:bg-ink/4"
+          }`}
         >
-          (không phải bạn?)
-        </Link>
-      </p>
+          {going === true && <Icon name="check" />}
+          Đi
+        </button>
+        <button
+          type="button"
+          aria-pressed={going === false}
+          onClick={() => vote(false)}
+          className={`${voteBtn} ${
+            going === false
+              ? "border-ink bg-ink/8 text-ink"
+              : "border-ink/20 bg-white text-ink hover:bg-ink/4"
+          }`}
+        >
+          {going === false && <Icon name="check" />}
+          Không đi
+        </button>
+      </div>
 
-      {!locked && (
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            onClick={() => vote(true, optimistic.guests, optimistic.guestNames)}
-            className={`rounded-xl border-[1.5px] py-3.5 text-[14.5px] font-extrabold transition-all duration-150 active:scale-[0.96] ${
-              optimistic.going === true
-                ? "border-success bg-success-bg text-success shadow-[0_2px_10px_-2px_oklch(52%_0.16_152_/_0.35)]"
-                : "border-success/25 bg-white text-success hover:border-success/50 hover:bg-success-bg/40"
-            }`}
-          >
-            ✅ Đi
-          </button>
-          <button
-            onClick={() => vote(false)}
-            className={`rounded-xl border-[1.5px] py-3.5 text-[14.5px] font-extrabold transition-all duration-150 active:scale-[0.96] ${
-              optimistic.going === false
-                ? "border-ink/40 bg-ink/8 text-ink/60"
-                : "border-ink/15 bg-white text-ink/60 hover:border-ink/30 hover:bg-ink/4"
-            }`}
-          >
-            ❌ Không đi
-          </button>
-        </div>
-      )}
-
-      {optimistic.going === true && !locked && (
-        <div className="mt-3 animate-rise rounded-xl border border-ink/8 bg-ink/2 p-3">
-          <p className="text-[13px] font-bold text-ink/60">
-            Bạn có dẫn thêm ai đi không?
-          </p>
-          <div className="mt-2 grid grid-cols-2 gap-2.5">
-            <button
-              onClick={() =>
-                vote(
-                  true,
-                  optimistic.guests > 0 ? optimistic.guests : 1,
-                  optimistic.guestNames,
-                )
-              }
-              className={`rounded-[10px] border-[1.5px] py-2.5 text-[13px] font-extrabold transition-all duration-150 active:scale-[0.96] ${
-                optimistic.guests > 0
-                  ? "border-success bg-success-bg text-success"
-                  : "border-ink/15 bg-white text-ink/60 hover:border-ink/30"
-              }`}
-            >
-              Có
-            </button>
-            <button
-              onClick={() => vote(true, 0)}
-              className={`rounded-[10px] border-[1.5px] py-2.5 text-[13px] font-extrabold transition-all duration-150 active:scale-[0.96] ${
-                optimistic.guests === 0
-                  ? "border-ink/40 bg-ink/8 text-ink/60"
-                  : "border-ink/15 bg-white text-ink/60 hover:border-ink/30"
-              }`}
-            >
-              Không
-            </button>
-          </div>
-          {optimistic.guests > 0 && (
-            <div className="mt-2.5 animate-rise">
-              <label className="mb-1.5 block text-[12.5px] font-bold text-ink/60">
-                Bao nhiêu người?
-              </label>
-              <select
-                className="w-full rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-sm font-semibold text-ink"
-                value={optimistic.guests}
-                onChange={(e) =>
-                  vote(true, Number(e.target.value), optimistic.guestNames)
-                }
+      {going === true && (
+        <div className="mt-2.5 animate-rise">
+          <div className="flex min-h-12 items-center justify-between gap-3">
+            <span className="text-[15px] font-bold text-ink">Dẫn thêm khách</span>
+            <div className="flex items-center rounded-xl border border-ink/20 bg-white">
+              <button
+                type="button"
+                aria-label="Bớt một khách"
+                disabled={guests === 0}
+                onClick={() => vote(true, guests - 1, guestNames)}
+                className={stepBtn}
               >
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <option key={n} value={n}>
-                    {n} người
-                  </option>
-                ))}
-              </select>
-              <label className="mt-2 mb-1.5 block text-[12.5px] font-bold text-ink/60">
-                Tên người đi cùng{" "}
-                <span className="font-medium text-ink/40">
-                  (không bắt buộc)
-                </span>
+                <Icon name="minus" size={18} />
+              </button>
+              <span
+                aria-live="polite"
+                className="w-6 text-center text-[16px] font-extrabold tabular-nums"
+              >
+                {guests}
+              </span>
+              <button
+                type="button"
+                aria-label="Thêm một khách"
+                disabled={guests >= MAX_GUESTS}
+                onClick={() => vote(true, guests + 1, guestNames)}
+                className={stepBtn}
+              >
+                <Icon name="plus" size={18} />
+              </button>
+            </div>
+          </div>
+          {guests > 0 && (
+            <div className="mt-2 animate-rise">
+              <label htmlFor={`guests-${eventId}`} className={label}>
+                Tên khách <span className="font-medium text-ink/65">(không bắt buộc)</span>
               </label>
               <input
+                id={`guests-${eventId}`}
                 type="text"
                 key={me.memberId}
-                defaultValue={optimistic.guestNames ?? ""}
+                defaultValue={guestNames ?? ""}
                 placeholder="VD: Tuấn, Minh"
-                className="w-full rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-sm font-semibold text-ink placeholder:font-medium placeholder:text-ink/30"
+                className={field}
                 onBlur={(e) => {
                   const v = e.target.value.trim() || null;
-                  if (v !== optimistic.guestNames) {
-                    vote(true, optimistic.guests, v);
-                  }
+                  if (v !== guestNames) vote(true, guests, v);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") e.currentTarget.blur();
@@ -170,45 +168,26 @@ export function VotePanel({
         </div>
       )}
 
-      {locked && (
-        <p className="mt-3 rounded-xl bg-ink/4 px-3 py-2.5 text-[12.5px] leading-relaxed font-semibold text-ink/55">
-          🔒 {lockedMessage ?? "Buổi này đã chốt, không vote được nữa."}
-        </p>
-      )}
-
-      {!locked && deadlineLabel && (
-        <p className="mt-3 text-[12px] leading-relaxed font-semibold text-ink/45">
-          ⏳ Vote khoá lúc {deadlineLabel}. Vote đi mà không đi thì vẫn tính
-          tiền như thường; đổi ý sau giờ đó thì nhắn lên group nhé.
-        </p>
-      )}
-
-      {optimistic.going !== null && (
-        <p className="mt-2 text-[12.5px] font-semibold text-ink/50">
-          Vote {locked ? "" : "hiện tại "}của bạn:{" "}
-          <b className="text-ink">
-            {optimistic.going
-              ? `Đi ✅${
-                  optimistic.guests > 0
-                    ? ` (+${optimistic.guests} khách${optimistic.guestNames ? `: ${optimistic.guestNames}` : ""})`
-                    : ""
-                }`
-              : "Không đi ❌"}
-          </b>{" "}
-          {!locked &&
-            (pending ? (
-              <span className="text-ink/40">· đang lưu…</span>
-            ) : (
-              <span>(bấm nút để đổi)</span>
-            ))}
-        </p>
-      )}
-
       {error && (
-        <p className="mt-2 animate-rise text-[12.5px] font-semibold text-danger">
+        <p role="alert" className="mt-2 animate-rise text-[14px] font-bold text-danger">
           {error}
         </p>
       )}
+
+      <p className={`mt-2.5 ${hint}`}>
+        {pending ? "Đang lưu…" : `Bạn đang vote với tên ${me.name}.`}{" "}
+        <Link
+          href={`/login?next=${encodeURIComponent(`/events/${eventId}`)}`}
+          className="font-bold text-ink underline decoration-ink/30 underline-offset-2"
+        >
+          Đổi người
+        </Link>
+        {deadlineLabel && (
+          <span className="mt-0.5 block">
+            Khoá vote {deadlineLabel}. Vote đi mà không đi vẫn tính tiền.
+          </span>
+        )}
+      </p>
     </div>
   );
 }

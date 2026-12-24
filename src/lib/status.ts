@@ -12,5 +12,5 @@ export const STATUS_BADGE: Record<EventStatus, string> = {
   open: "bg-amber-bg text-amber",
   settled: "bg-brand-soft text-brand-dark",
   completed: "bg-success-bg text-success",
-  cancelled: "bg-ink/5 text-ink/45",
+  cancelled: "bg-ink/5 text-ink/65",
 };

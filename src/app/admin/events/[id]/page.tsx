@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/PageHeader";
 import { requireAdmin } from "@/lib/auth";
 import { listEventTransactions } from "@/lib/bankTransactions";
 import { formatDateVN } from "@/lib/dates";
@@ -27,18 +27,10 @@ export default async function AdminEventDetailPage({
 
   return (
     <div>
-      <Link
-        href="/admin/events"
-        className="mb-3.5 inline-block text-[13px] font-bold text-ink/50"
-      >
-        ← Tất cả buổi
-      </Link>
-      <h1 className="mb-3 text-[19px] font-extrabold text-ink">
-        {formatDateVN(event.eventDate)}{" "}
-        <span className="text-[13px] font-semibold text-ink/50">
-          · {event.startTime}–{event.endTime}
-        </span>
-      </h1>
+      <PageHeader
+        title={formatDateVN(event.eventDate)}
+        back={{ href: "/admin/events", label: "Tất cả buổi" }}
+      />
       <EventAdminPanel
         data={data}
         transactions={transactions}

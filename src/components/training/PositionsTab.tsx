@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Choice } from "@/components/training/Choice";
 import { PositionCourt } from "@/components/training/Court";
 import { DrillCard } from "@/components/training/DrillCard";
+import { Glyph } from "@/components/training/Glyph";
 import { PlayThumb } from "@/components/training/PlayThumb";
 import { PositionQuiz } from "@/components/training/PositionQuiz";
 import { Stars } from "@/components/training/Stars";
@@ -50,8 +51,8 @@ export function PositionsTab({
         <div role="group" aria-label="Chọn vị trí" className="flex gap-1.5">
           {POSITIONS.map((p) => (
             <Choice key={p.id} tall active={p === position} onClick={() => onPick(p.id)}>
-              <span aria-hidden="true" className="block text-[20px] leading-6">
-                {p.icon}
+              <span className="mb-0.5 flex h-6 items-center justify-center">
+                <Glyph icon={p.icon} />
               </span>
               {p.short}
             </Choice>
@@ -61,7 +62,7 @@ export function PositionsTab({
         <h2 className="mt-4 text-[17px] font-extrabold text-ink">
           {position.short}: {position.name}
         </h2>
-        <p className="mb-2.5 text-[13.5px] font-semibold text-ink/60">{position.summary}.</p>
+        <p className="mb-2.5 text-[14px] font-semibold text-ink/65">{position.summary}.</p>
 
         <div className="rounded-2xl border border-ink/8 bg-white p-3">
           <PositionCourt
@@ -69,18 +70,18 @@ export function PositionsTab({
             active={position.short}
             label={`Chỗ đứng của ${position.short} trên nửa sân. ${position.spotText}`}
           />
-          <div className="px-1 pt-3 pb-1 text-[13.5px] leading-relaxed font-semibold text-ink/75">
+          <div className="px-1 pt-3 pb-1 text-[14px] leading-relaxed font-semibold text-ink/75">
             <p>
-              <b className="font-extrabold text-ink">📍 Chỗ đứng:</b> {position.spotText}
+              <b className="font-extrabold text-ink">Chỗ đứng:</b> {position.spotText}
             </p>
             <p className="mt-1.5">
-              <b className="font-extrabold text-ink">⚔️ Khi công:</b> {position.offense}
+              <b className="font-extrabold text-ink">Khi công:</b> {position.offense}
             </p>
             <p className="mt-1.5">
-              <b className="font-extrabold text-ink">🛡️ Khi thủ:</b> {position.defense}
+              <b className="font-extrabold text-ink">Khi thủ:</b> {position.defense}
             </p>
-            <Points title="✅ 3 điều nên làm" items={position.dos} />
-            <Points title="⚠️ 3 lỗi hay gặp" items={position.mistakes} />
+            <Points title="3 điều nên làm" items={position.dos} />
+            <Points title="3 lỗi hay gặp" items={position.mistakes} />
           </div>
         </div>
 
@@ -92,7 +93,7 @@ export function PositionsTab({
         <h2 className="mt-5 mb-2 text-[15px] font-extrabold text-ink">
           Bài tập riêng cho {position.short}
         </h2>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col">
           {drills.map((d) => (
             <DrillCard key={d.id} drill={d} />
           ))}
@@ -113,7 +114,7 @@ export function PositionsTab({
                 <span className="mt-1.5 block px-0.5 text-[12px] leading-snug font-extrabold text-ink">
                   {play.title}
                 </span>
-                <span className="block px-0.5 text-[12px] font-bold text-ink/60">
+                <span className="block px-0.5 text-[12px] font-bold text-ink/65">
                   {play.size}vs{play.size}
                 </span>
               </button>

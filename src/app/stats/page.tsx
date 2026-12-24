@@ -1,7 +1,10 @@
+import Link from "next/link";
 import { connection } from "next/server";
+import { PageHeader } from "@/components/PageHeader";
+import { hint, row } from "@/components/ui";
 import { getStatsData } from "@/lib/cached";
 import { isEventFinished } from "@/lib/events";
-import { formatDateVN, toVnDateString } from "@/lib/dates";
+import { formatDateShort, toVnDateString } from "@/lib/dates";
 
 export const metadata = {
   title: "Thống kê — Bóng Rổ Chủ Nhật",
@@ -60,7 +63,7 @@ export default async function StatsPage() {
 
   // Cùng số buổi tham gia thì cùng hạng, mốc điểm kế tiếp xuống đúng 1 hạng
   // (VD: 1, 1, 2, 3) — nhờ vậy bảng luôn có đủ hạng 1/2/3, dù nhiều người
-  // đồng hạng nhất thì vẫn còn hạng nhì và hạng ba để trao 🥈 🥉.
+  // đồng hạng nhất thì vẫn còn hạng nhì và hạng ba.
   let prevSessions: number | null = null;
   let rank = 0;
   const leaderboard = ranked.map((m) => {
@@ -69,75 +72,63 @@ export default async function StatsPage() {
     return { ...m, rank };
   });
 
-  const medals = ["🥇", "🥈", "🥉"];
-
   return (
     <div>
-      <h1 className="mb-3.5 text-[20px] font-extrabold text-ink">
-        📊 Thống kê
-      </h1>
-
-      <div className="rounded-2xl border border-ink/8 bg-white p-4">
-        <h2 className="mb-1.5 text-[14px] font-extrabold text-ink">
-          🏅 Bảng vàng chuyên cần
-        </h2>
-        <p className="mb-2.5 text-[12px] font-semibold text-ink/45">
-          Theo luật, vắng liên tục từ {INACTIVE_THRESHOLD_SESSIONS} buổi trở
-          lên sẽ được cân nhắc tạm ẩn khỏi nhóm — xem lại{" "}
-          <a
-            href="/rules"
-            className="underline decoration-ink/20 underline-offset-2"
-          >
-            luật của hội
-          </a>
-          . Ai bằng số buổi tham gia thì đồng hạng với nhau.
-        </p>
-        {leaderboard.length === 0 && (
-          <p className="text-[13px] font-semibold text-ink/50">
-            Chưa có dữ liệu.
-          </p>
-        )}
-        {leaderboard.map((m) => {
-          const overThreshold = m.missedCount >= INACTIVE_THRESHOLD_SESSIONS;
-          // Chưa đi buổi nào thì không trao huy chương, chỉ hiện số hạng.
-          const badge =
-            (m.sessions > 0 ? medals[m.rank - 1] : null) ?? `${m.rank}.`;
-          return (
-            <div
-              key={m.id}
-              className="border-b border-ink/6 py-2 last:border-b-0"
+      <PageHeader
+        title="Chuyên cần"
+        text={
+          <>
+            Vắng liên tiếp từ {INACTIVE_THRESHOLD_SESSIONS} buổi sẽ được cân nhắc tạm ẩn khỏi
+            nhóm. Bằng số buổi thì đồng hạng.{" "}
+            <Link
+              href="/rules"
+              className="font-bold text-ink underline decoration-ink/30 underline-offset-2"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[13.5px] font-semibold text-ink">
-                  {badge} {m.name}
-                </span>
-                <span className="shrink-0 text-[13px] font-bold text-ink/60">
-                  {m.sessions} buổi
-                </span>
-              </div>
-              <div className="mt-0.5 flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-medium text-ink/45">
-                  {m.lastPlayed
-                    ? `Lần cuối tham gia: ${formatDateVN(m.lastPlayed)}`
-                    : "Chưa từng tham gia"}
-                </span>
+              Xem luật
+            </Link>
+          </>
+        }
+      />
+      {leaderboard.length === 0 && <p className={hint}>Chưa có dữ liệu.</p>}
+      <ol>
+        {leaderboard.map((m) => (
+          <li key={m.id} className={`${row} min-h-[62px]`}>
+            <span
+              className={`flex size-9 shrink-0 items-center justify-center rounded-full text-[14px] font-extrabold tabular-nums ${
+                m.sessions > 0 && m.rank === 1
+                  ? "bg-brand text-white"
+                  : m.sessions > 0 && m.rank <= 3
+                    ? "bg-brand-soft text-brand-dark"
+                    : "bg-ink/6 text-ink/65"
+              }`}
+            >
+              {m.rank}
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] font-bold text-ink">
+              {m.name}
+              <span className="block text-[13px] font-medium text-ink/65">
+                {m.lastPlayed
+                  ? `Gần nhất ${formatDateShort(m.lastPlayed)}`
+                  : "Chưa từng tham gia"}
                 {m.missedCount >= 2 && (
                   <span
-                    className={`shrink-0 rounded-full px-2 py-[3px] text-[10.5px] font-bold ${
-                      overThreshold
-                        ? "bg-danger-bg text-danger"
-                        : "bg-ink/5 text-ink/50"
+                    className={`block font-bold ${
+                      m.missedCount >= INACTIVE_THRESHOLD_SESSIONS
+                        ? "text-danger"
+                        : "text-amber"
                     }`}
                   >
-                    {overThreshold && "⚠️ "}
                     Vắng {m.missedCount} buổi liên tiếp
                   </span>
                 )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+              </span>
+            </span>
+            <span className="shrink-0 text-[15px] font-extrabold tabular-nums">
+              {m.sessions} buổi
+            </span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

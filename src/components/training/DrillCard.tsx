@@ -6,12 +6,12 @@ import { Fold } from "@/components/training/Fold";
 import type { Drill } from "@/content/training/drills";
 import { POSITIONS } from "@/content/training/positions";
 
-const PLACE = { home: "🏠 Ở nhà", hoop: "🏀 Cần rổ" } as const;
+const PLACE = { home: "Ở nhà", hoop: "Cần rổ" } as const;
 
 // Phần 3D chỉ tải khi mở bài đầu tiên, trang không nặng thêm lúc vào.
 const MovePlayer = dynamic(() => import("@/components/training/MovePlayer"), {
   ssr: false,
-  loading: () => <div className="-mx-4 -mt-3 h-[clamp(280px,54svh,420px)] bg-page" />,
+  loading: () => <div className="-mx-5 h-[clamp(280px,54svh,420px)] bg-page" />,
 });
 
 export function DrillCard({ drill }: { drill: Drill }) {
@@ -47,7 +47,7 @@ export function DrillCard({ drill }: { drill: Drill }) {
           href={`https://www.youtube.com/watch?v=${drill.video.id}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink/10 bg-white px-3 py-2 text-[13.5px] font-extrabold text-ink transition hover:bg-ink/4 active:scale-[0.98]"
+          className="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink/10 bg-white px-3 py-2 text-[14px] font-extrabold text-ink transition hover:bg-ink/4 active:scale-[0.98]"
         >
           <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true" className="shrink-0">
             <rect width="22" height="16" rx="4" fill="#e02020" />

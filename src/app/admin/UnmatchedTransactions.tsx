@@ -1,3 +1,4 @@
+import { btnPrimary, field } from "@/components/ui";
 import type { BankTransaction } from "@/db/schema";
 import { amountDue, guessSender } from "@/lib/bankTransactions";
 import type { EventWithVotes } from "@/lib/events";
@@ -15,54 +16,43 @@ export function UnmatchedTransactions({
   const unpaid = data.rows.filter((r) => r.going && !r.paid);
   if (transactions.length === 0) return null;
   return (
-    <div className="rounded-xl border border-amber-border bg-amber-bg p-3">
-      <p className="text-[12.5px] font-extrabold text-ink">
-        🏦 Tiền đã vào, chưa rõ của ai ({transactions.length})
-      </p>
+    <div className="mb-2 rounded-2xl bg-amber-bg p-4">
+      <h2 className="text-[15px] font-extrabold text-ink">
+        {transactions.length} khoản đã vào, chưa rõ của ai
+      </h2>
       {transactions.map((t) => (
-        <div key={t.id} className="mt-2.5 border-t border-ink/8 pt-2.5">
-          <p className="text-[12.5px] font-bold text-ink">
+        <div key={t.id} className="mt-3 border-t border-ink/10 pt-3">
+          <p className="text-[15px] font-bold text-ink">
             {formatVND(t.amount)}{" "}
-            <span className="font-medium text-ink/50">
-              · {t.transactionDate}
-            </span>
+            <span className="text-[13px] font-medium text-ink/70">{t.transactionDate}</span>
           </p>
-          <p className="mt-0.5 text-[11.5px] font-medium break-words text-ink/60">
-            {t.content}
-          </p>
-          <div className="mt-1.5 flex gap-1.5">
-            <form
-              action={assignTransactionAction}
-              className="flex min-w-0 flex-1 gap-1.5"
+          <p className="mt-0.5 text-[13px] font-medium break-words text-ink/70">{t.content}</p>
+          <form action={assignTransactionAction} className="mt-2.5 flex gap-2">
+            <input type="hidden" name="eventId" value={data.event.id} />
+            <input type="hidden" name="transactionId" value={t.id} />
+            <select
+              name="memberId"
+              required
+              defaultValue={guessSender(unpaid, t.content)?.member.id ?? ""}
+              aria-label="Người chuyển"
+              className={field}
             >
-              <input type="hidden" name="eventId" value={data.event.id} />
-              <input type="hidden" name="transactionId" value={t.id} />
-              <select
-                name="memberId"
-                required
-                defaultValue={guessSender(unpaid, t.content)?.member.id ?? ""}
-                aria-label="Người chuyển"
-                className="min-w-0 flex-1 rounded-lg border border-ink/15 bg-white px-2 py-1.5 text-[12px]"
-              >
-                <option value="">— Của ai? —</option>
-                {unpaid.map((r) => (
-                  <option key={r.member.id} value={r.member.id}>
-                    {r.member.name} ({formatVND(amountDue(data, r))})
-                  </option>
-                ))}
-              </select>
-              <button className="shrink-0 rounded-lg bg-brand px-3 text-[12px] font-bold text-white hover:brightness-95">
-                Đã nhận
-              </button>
-            </form>
-            <form action={dismissTransactionAction}>
-              <input type="hidden" name="eventId" value={data.event.id} />
-              <input type="hidden" name="transactionId" value={t.id} />
-              <button className="h-full rounded-lg border border-ink/15 bg-white px-2.5 py-1.5 text-[12px] font-bold text-ink/60 hover:bg-ink/3">
-                Bỏ qua
-              </button>
-            </form>
-          </div>
+              <option value="">Của ai?</option>
+              {unpaid.map((r) => (
+                <option key={r.member.id} value={r.member.id}>
+                  {r.member.name} ({formatVND(amountDue(data, r))})
+                </option>
+              ))}
+            </select>
+            <button className={`shrink-0 ${btnPrimary}`}>Đã nhận</button>
+          </form>
+          <form action={dismissTransactionAction}>
+            <input type="hidden" name="eventId" value={data.event.id} />
+            <input type="hidden" name="transactionId" value={t.id} />
+            <button className="mt-1 min-h-11 cursor-pointer text-[14px] font-bold text-ink underline decoration-ink/30 underline-offset-2">
+              Bỏ qua khoản này
+            </button>
+          </form>
         </div>
       ))}
     </div>

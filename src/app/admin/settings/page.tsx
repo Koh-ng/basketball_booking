@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
+import { hint } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { SettingsForm } from "./SettingsForm";
@@ -9,21 +11,18 @@ export default async function SettingsPage() {
 
   return (
     <div>
-      <div className="mb-3.5 flex items-center justify-between">
-        <h1 className="text-[19px] font-extrabold text-ink">⚙️ Cài đặt</h1>
-        <Link href="/admin" className="text-[13px] font-bold text-ink/50">
-          ← Quản lý
-        </Link>
-      </div>
+      <PageHeader title="Cài đặt" back={{ href: "/admin", label: "Quản lý" }} />
 
       <SettingsForm initial={s} />
 
-      <p className="mt-3 text-[11.5px] font-semibold text-ink/40">
-        Hệ thống gửi email nhắc bạn (thứ 6: nhắc vote/book sân, sáng CN: nhắc
-        giờ chơi, thứ 3: nhắc thu tiền) kèm tin nhắn soạn sẵn để dán vào
-        Messenger. Thông tin ngân hàng/QR chuyển khoản nay quản lý ở mục{" "}
-        <Link href="/admin/hosts" className="text-brand-dark underline">
-          🧑‍💼 Quản lý
+      <p className={`mt-4 ${hint}`}>
+        App gửi email nhắc bạn vào thứ 6 (vote, đặt sân), sáng Chủ nhật (giờ chơi) và thứ 3
+        (thu tiền), kèm tin nhắn soạn sẵn. Thông tin ngân hàng nằm ở mục{" "}
+        <Link
+          href="/admin/hosts"
+          className="font-bold text-ink underline decoration-ink/30 underline-offset-2"
+        >
+          Người thu tiền
         </Link>
         .
       </p>

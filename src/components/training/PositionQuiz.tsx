@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Glyph } from "@/components/training/Glyph";
 import { type PositionId, QUESTIONS, rankPositions } from "@/content/training/positions";
 
 /** Quiz 6 câu gợi ý vị trí. Kết quả chỉ nằm trên máy, không lưu lại. */
@@ -21,7 +22,7 @@ export function PositionQuiz({ onPick }: { onPick: (id: PositionId) => void }) {
     return (
       <section className={`${box} flex items-center justify-between gap-3`}>
         <div>
-          <h2 className="text-[14.5px] font-extrabold text-ink">Bạn hợp với vị trí nào?</h2>
+          <h2 className="text-[15px] font-extrabold text-ink">Bạn hợp với vị trí nào?</h2>
           <p className="mt-0.5 text-[13px] font-semibold text-ink/65">
             {QUESTIONS.length} câu, khoảng một phút
           </p>
@@ -29,7 +30,7 @@ export function PositionQuiz({ onPick }: { onPick: (id: PositionId) => void }) {
         <button
           type="button"
           onClick={() => setAnswers([])}
-          className="h-11 shrink-0 rounded-xl bg-brand-dark px-4 text-[13.5px] font-extrabold text-white transition hover:bg-brand active:scale-[0.98]"
+          className="h-11 shrink-0 rounded-xl bg-brand px-4 text-[14px] font-extrabold text-white transition hover:brightness-95 active:scale-[0.98]"
         >
           Làm quiz
         </button>
@@ -44,7 +45,7 @@ export function PositionQuiz({ onPick }: { onPick: (id: PositionId) => void }) {
         <h2 ref={heading} tabIndex={-1} className={title}>
           Bạn hợp nhất với {first.short}, {first.name.toLowerCase()}
         </h2>
-        <p className="mt-1 mb-3 text-[13.5px] leading-relaxed font-semibold text-ink/65">
+        <p className="mt-1 mb-3 text-[14px] leading-relaxed font-semibold text-ink/65">
           Câu trả lời của bạn hợp với việc của {first.short}: {first.summary.toLowerCase()}.
           Bạn cũng nên thử {second.short}.
         </p>
@@ -54,9 +55,10 @@ export function PositionQuiz({ onPick }: { onPick: (id: PositionId) => void }) {
               key={p.id}
               type="button"
               onClick={() => onPick(p.id)}
-              className="h-11 flex-1 rounded-xl border border-ink/10 bg-white text-[13.5px] font-extrabold text-brand-dark transition hover:bg-ink/4"
+              className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-ink/10 bg-white text-[14px] font-extrabold text-brand-dark transition hover:bg-ink/4"
             >
-              {p.icon} Xem {p.short}
+              <Glyph icon={p.icon} size={18} />
+              Xem {p.short}
             </button>
           ))}
         </div>
