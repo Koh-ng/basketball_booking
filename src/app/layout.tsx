@@ -85,7 +85,7 @@ export default function RootLayout({
               <HeaderAccount />
             </Suspense>
           </header>
-          <main className="flex-1 px-5 pt-2 pb-[calc(92px+env(safe-area-inset-bottom))]">
+          <main className="flex-1 px-5 pt-2 pb-[calc(var(--nav-space)+28px)]">
             {children}
           </main>
           <Suspense fallback={<Tabs />}>

@@ -27,7 +27,7 @@ export function Tabs({ path }: { path?: string }) {
   return (
     <nav
       aria-label="Menu chính"
-      className="fixed bottom-0 left-1/2 z-10 flex w-full max-w-[460px] -translate-x-1/2 border-t border-ink/10 bg-card px-1 pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-(--nav-bottom) left-1/2 z-10 flex h-16 w-[calc(100%-24px)] max-w-[436px] -translate-x-1/2 rounded-full border border-ink/10 bg-white/95 p-1 shadow-float backdrop-blur-xl"
     >
       {TABS.map((t) => {
         const active = [t.href, ...(t.also ?? [])].some(at);
@@ -36,8 +36,8 @@ export function Tabs({ path }: { path?: string }) {
             key={t.href}
             href={t.href}
             aria-current={active ? "page" : undefined}
-            className={`flex h-[60px] flex-1 flex-col items-center justify-center gap-1 text-[12px] whitespace-nowrap transition active:opacity-60 ${
-              active ? "font-extrabold text-brand-dark" : "font-semibold text-ink/65"
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[12px] whitespace-nowrap transition active:opacity-60 ${
+              active ? "bg-brand-soft font-extrabold text-brand-dark" : "font-semibold text-ink/70"
             }`}
           >
             <Icon name={t.icon} size={23} />

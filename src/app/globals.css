@@ -25,6 +25,8 @@
   --color-danger-bg: oklch(95% 0.04 25);
   --color-danger-border: oklch(85% 0.1 25);
 
+  --shadow-float: 0 6px 24px rgba(28, 25, 23, 0.16);
+
   --animate-rise: rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -37,6 +39,13 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* Thanh menu nổi: cách đáy màn hình bao nhiêu (né vạch Home của iPhone) và
+   chiếm hết bao nhiêu chỗ, để nội dung và các thanh khác chừa ra. */
+:root {
+  --nav-bottom: max(12px, calc(env(safe-area-inset-bottom) - 12px));
+  --nav-space: calc(var(--nav-bottom) + 64px);
 }
 
 body {

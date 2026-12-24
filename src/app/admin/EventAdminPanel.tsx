@@ -260,7 +260,7 @@ export function EventAdminPanel({
             </div>
           )}
 
-          <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-[5] -mx-5 flex gap-2.5 border-t border-ink/10 bg-card px-5 py-3">
+          <div className="sticky bottom-[calc(var(--nav-space)+8px)] z-[5] -mx-2 flex gap-2 rounded-[20px] border border-ink/10 bg-white/95 p-2 shadow-float backdrop-blur-xl">
             <CopyButton
               primary
               className="flex-1"
