@@ -1,4 +1,7 @@
 import { redirect } from "next/navigation";
+import { Icon } from "@/components/Icon";
+import { PageHeader } from "@/components/PageHeader";
+import { btnPlain } from "@/components/ui";
 import { getViewer } from "@/lib/cached";
 import { memberLogoutAction } from "../memberActions";
 import { ChangePinForm } from "./ChangePinForm";
@@ -9,22 +12,21 @@ export default async function AccountPage() {
 
   return (
     <div>
-      <h1 className="mb-3.5 text-[19px] font-extrabold text-ink">
-        👤 Tài khoản của {me.name}
-      </h1>
-
-      {me.usesDefaultPin && (
-        <p className="mb-3.5 text-[12.5px] font-semibold text-amber">
-          Bạn đang dùng mã PIN mặc định (123456) — đổi ở dưới nếu muốn cho
-          chắc.
-        </p>
-      )}
+      <PageHeader
+        title={me.name}
+        text={
+          me.usesDefaultPin
+            ? "Bạn đang dùng mã PIN mặc định (123456). Đổi bên dưới nếu muốn chắc hơn."
+            : "Đổi mã PIN hoặc đăng xuất khỏi máy này."
+        }
+      />
 
       <ChangePinForm />
 
-      <form action={memberLogoutAction} className="mt-3.5">
+      <form action={memberLogoutAction} className="mt-8 border-t border-ink/10 pt-5">
         <input type="hidden" name="next" value="/" />
-        <button className="w-full rounded-xl border border-ink/15 bg-white py-2.5 text-[13px] font-bold text-ink hover:bg-ink/3">
+        <button className={`w-full ${btnPlain}`}>
+          <Icon name="log-out" size={18} />
           Đăng xuất
         </button>
       </form>

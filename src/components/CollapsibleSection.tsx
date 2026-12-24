@@ -1,32 +1,33 @@
-"use client";
+import { Icon } from "./Icon";
 
-import { useState } from "react";
-
-/** Khối thu gọn — chỉ hiện nút bấm, xổ xuống nội dung khi cần. */
+/** Hàng đóng sẵn, bấm vào thì mở nội dung ngay bên dưới. */
 export function CollapsibleSection({
   label,
+  text,
+  open,
   children,
 }: {
-  label: string;
+  label: React.ReactNode;
+  text?: React.ReactNode;
+  /** Mở sẵn. */
+  open?: boolean;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div className="mb-3">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between rounded-xl border border-ink/8 bg-ink/2 px-3 py-2.5 text-[12.5px] font-bold text-ink/65 transition hover:bg-ink/4"
-      >
-        <span>{label}</span>
-        <span
-          className={`text-ink/40 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
-        >
-          ▾
+    <details open={open} className="group border-b border-ink/10 last:border-b-0">
+      <summary className="flex min-h-[52px] cursor-pointer items-center gap-3 py-2">
+        <span className="min-w-0 flex-1 text-[15px] font-bold text-ink">
+          {label}
+          {text && (
+            <span className="block text-[13px] font-medium text-ink/65">{text}</span>
+          )}
         </span>
-      </button>
-      {open && <div className="mt-2">{children}</div>}
-    </div>
+        <Icon
+          name="chevron-down"
+          className="text-ink/65 transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="pt-1 pb-4">{children}</div>
+    </details>
   );
 }

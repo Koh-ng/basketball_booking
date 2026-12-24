@@ -3,7 +3,9 @@ import { Manrope } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getViewer } from "@/lib/cached";
-import { VENUE } from "@/lib/venue";
+import { Icon } from "@/components/Icon";
+import { TabBar, Tabs } from "@/components/TabBar";
+import { isAdmin } from "@/lib/auth";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -21,33 +23,43 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Để thanh menu dưới tính được vùng vạch Home của iPhone.
+  viewportFit: "cover",
+  themeColor: "#faf9f6",
 };
 
 /** Tách riêng để phần khung hiện ngay, không chờ đọc cookie. */
-async function MemberBar() {
-  const me = await getViewer();
-  return me ? (
-    <div className="flex items-center justify-between border-b border-ink/6 bg-ink/2 px-[18px] py-1.5 text-[11.5px] font-semibold text-ink/55">
-      <span>
-        👤 {me.name}
-        {me.usesDefaultPin ? " · PIN mặc định" : ""}
-      </span>
-      <Link
-        href="/account"
-        className="text-brand-dark underline decoration-brand/30 underline-offset-2"
-      >
-        Tài khoản
-      </Link>
-    </div>
-  ) : (
-    <div className="flex items-center justify-between border-b border-ink/6 bg-amber-bg px-[18px] py-1.5 text-[11.5px] font-bold text-amber">
-      <span>🔒 Chưa đăng nhập</span>
-      <Link
-        href="/login"
-        className="underline decoration-amber/40 underline-offset-2"
-      >
-        Đăng nhập
-      </Link>
+async function HeaderAccount() {
+  const [me, admin] = await Promise.all([getViewer(), isAdmin()]);
+  return (
+    <div className="flex items-center gap-1">
+      {admin && (
+        <Link
+          href="/admin"
+          aria-label="Quản lý"
+          className="flex size-11 items-center justify-center rounded-full text-ink transition active:opacity-60"
+        >
+          <Icon name="shield-user" size={23} />
+        </Link>
+      )}
+      {me ? (
+        <Link
+          href="/account"
+          aria-label={`Tài khoản của ${me.name}`}
+          className="-mr-1 flex size-11 items-center justify-center transition active:opacity-60"
+        >
+          <span className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-[14px] font-extrabold text-brand-dark uppercase">
+            {me.name.trim().split(/\s+/).at(-1)?.[0]}
+          </span>
+        </Link>
+      ) : (
+        <Link
+          href="/login"
+          className="flex min-h-11 items-center px-1 text-[15px] font-extrabold text-brand-dark"
+        >
+          Đăng nhập
+        </Link>
+      )}
     </div>
   );
 }
@@ -60,87 +72,25 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${manrope.variable} h-full antialiased`}>
       <body className="min-h-full bg-page font-sans text-ink">
-        <div className="flex min-h-screen justify-center bg-page">
-          <div className="flex w-full max-w-[460px] flex-col bg-card shadow-[0_0_0_1px_rgba(28,25,23,0.06)]">
-            <header className="sticky top-0 z-10 flex items-center justify-between bg-[linear-gradient(120deg,var(--color-brand),var(--color-brand-dark))] px-[18px] py-3.5">
-              <Link
-                href="/"
-                aria-label="Trang chủ"
-                className="flex shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 px-2.5 py-1.5 text-sm transition hover:bg-white/25 active:scale-95"
-              >
-                🏀
-              </Link>
-              <nav className="flex shrink-0 gap-2">
-                <Link
-                  href="/training"
-                  className="whitespace-nowrap text-[12px] font-bold text-white/92 transition hover:text-white active:opacity-60"
-                >
-                  Training
-                </Link>
-                <Link
-                  href="/guide"
-                  className="whitespace-nowrap text-[12px] font-bold text-white/92 transition hover:text-white active:opacity-60"
-                >
-                  Hướng dẫn
-                </Link>
-                <Link
-                  href="/history"
-                  className="whitespace-nowrap text-[12px] font-bold text-white/92 transition hover:text-white active:opacity-60"
-                >
-                  Lịch sử
-                </Link>
-                <Link
-                  href="/stats"
-                  className="whitespace-nowrap text-[12px] font-bold text-white/92 transition hover:text-white active:opacity-60"
-                >
-                  Thống kê
-                </Link>
-                <Link
-                  href="/admin"
-                  className="whitespace-nowrap text-[12px] font-bold text-white/92 transition hover:text-white active:opacity-60"
-                >
-                  Quản lý
-                </Link>
-              </nav>
-            </header>
-            <Suspense
-              fallback={
-                <div className="h-[30px] border-b border-ink/6 bg-ink/2" />
-              }
+        <div className="mx-auto flex min-h-svh w-full max-w-[460px] flex-col bg-card shadow-[0_0_0_1px_rgba(28,25,23,0.06)]">
+          <header className="sticky top-0 z-10 flex h-14 items-center justify-between bg-card px-5">
+            <Link
+              href="/"
+              className="flex min-h-11 items-center gap-2 text-[16px] font-extrabold text-ink"
             >
-              <MemberBar />
+              <Icon name="basketball" size={22} className="text-brand-dark" />
+              Bóng Rổ Chủ Nhật
+            </Link>
+            <Suspense fallback={<div className="size-11" />}>
+              <HeaderAccount />
             </Suspense>
-            <main className="flex-1 px-[18px] pt-5 pb-[30px]">
-              {children}
-            </main>
-            <footer className="px-4 py-4 text-center text-[11.5px] font-bold text-ink/35">
-              {VENUE.schedule}
-              <a
-                href={VENUE.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-0.5 block font-semibold text-ink/45 underline decoration-ink/20 underline-offset-2"
-              >
-                📍 {VENUE.name} — {VENUE.address}
-              </a>
-              <Link
-                href="/rules"
-                className="mt-1.5 block font-semibold text-ink/45 underline decoration-ink/20 underline-offset-2"
-              >
-                📜 Luật của hội
-              </Link>
-              <Link
-                href="/feedback"
-                className="mt-1.5 block font-semibold text-ink/45 underline decoration-ink/20 underline-offset-2"
-              >
-                💬 Góp ý / báo lỗi cho tụi mình
-              </Link>
-              <p className="mt-2 font-semibold text-ink/30">
-                Built by @xuanbach02 &amp; @koh.nguyen for the boys 🏀
-                <span className="block">© Copyright reserved</span>
-              </p>
-            </footer>
-          </div>
+          </header>
+          <main className="flex-1 px-5 pt-2 pb-[calc(92px+env(safe-area-inset-bottom))]">
+            {children}
+          </main>
+          <Suspense fallback={<Tabs />}>
+            <TabBar />
+          </Suspense>
         </div>
       </body>
     </html>

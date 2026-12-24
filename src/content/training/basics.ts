@@ -1,4 +1,4 @@
-/** `icon` là emoji hoặc con số ngắn. */
+/** `icon` là tên icon trong components/Icon hoặc con số ngắn. */
 export type Rule = { icon: string; name: string; text: string; example: string };
 export type Term = {
   name: string;
@@ -11,30 +11,30 @@ export type Term = {
 /** Các mốc thời gian và số lỗi theo luật FIBA 2026 (điều 24-30, 41, 42). */
 export const RULE_GROUPS: { icon: string; title: string; note: string; rules: Rule[] }[] = [
   {
-    icon: "📏",
+    icon: "ruler",
     title: "Luật hay gặp nhất",
     note: "Chơi phong trào cũng bắt những lỗi này.",
     rules: [
       {
-        icon: "👣",
+        icon: "footprints",
         name: "Chạy bước",
         text: "Bắt bóng khi đang chạy, hoặc vừa dừng dẫn bóng, bạn chỉ được đi thêm tối đa hai bước rồi phải chuyền hoặc ném.",
         example: "Bạn ôm bóng bằng hai tay, bước ba bước rồi mới lên rổ.",
       },
       {
-        icon: "✌️",
+        icon: "repeat",
         name: "Dẫn bóng hai lần",
         text: "Đã cầm bóng dừng lại thì không được dẫn tiếp. Chỉ còn chuyền hoặc ném.",
         example: "Bạn dừng dẫn, bị kèm chặt, rồi đập bóng xuống chạy tiếp.",
       },
       {
-        icon: "🚧",
+        icon: "construction",
         name: "Bóng ra biên",
         text: "Ai chạm bóng cuối cùng trước khi ra ngoài thì đội kia được phát bóng. Đạp lên vạch cũng tính là ra ngoài.",
         example: "Bạn nhận bóng ở góc sân nhưng gót chân đang đè lên vạch.",
       },
       {
-        icon: "✋",
+        icon: "hand",
         name: "Lỗi cá nhân",
         text: "Không được đẩy, kéo, giữ, hoặc đánh vào tay đối thủ. Khi thủ, hãy giơ tay thẳng lên và chặn bằng cách đứng trước.",
         example: "Bạn với tay cướp bóng và đánh trúng cẳng tay người dẫn.",
@@ -48,7 +48,7 @@ export const RULE_GROUPS: { icon: string; title: string; note: string; rules: Ru
     ],
   },
   {
-    icon: "⏱️",
+    icon: "timer",
     title: "Khi thi đấu có trọng tài",
     note: "Theo luật FIBA. Chơi phong trào thường không bắt.",
     rules: [
@@ -77,7 +77,7 @@ export const RULE_GROUPS: { icon: string; title: string; note: string; rules: Ru
         example: "Bạn vừa qua vạch giữa, bị ép nên chuyền ngược cho đồng đội phía sau vạch.",
       },
       {
-        icon: "🟥",
+        icon: "octagon-alert",
         name: "Giới hạn số lỗi",
         text: "Một người phạm 5 lỗi thì phải rời sân. Đội đã có 4 lỗi trong một hiệp thì từ lỗi tiếp theo, đối thủ thường được ném phạt 2 quả.",
         example: "Trung phong có 4 lỗi nên phải thủ nhẹ tay hơn.",
@@ -88,7 +88,7 @@ export const RULE_GROUPS: { icon: string; title: string; note: string; rules: Ru
 
 export const TERM_GROUPS: { icon: string; title: string; terms: Term[] }[] = [
   {
-    icon: "⚔️",
+    icon: "swords",
     title: "Khi tấn công",
     terms: [
       {
@@ -115,18 +115,18 @@ export const TERM_GROUPS: { icon: string; title: string; terms: Term[] }[] = [
       },
       {
         name: "Fast break",
-        icon: "⚡",
+        icon: "zap",
         text: "Phản công nhanh, chạy lên trước khi đội kia kịp về thủ.",
       },
     ],
   },
   {
-    icon: "🛡️",
+    icon: "shield",
     title: "Khi phòng thủ",
     terms: [
       {
         name: "Box out",
-        icon: "🧱",
+        icon: "brick-wall",
         text: "Khi có người ném, đứng chắn giữa đối thủ và rổ để giành bóng bật bảng.",
       },
       {

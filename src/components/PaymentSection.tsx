@@ -1,137 +1,138 @@
-import { markTransferredAction } from "@/app/memberActions";
+import { CollapsibleSection } from "./CollapsibleSection";
+import { Icon } from "./Icon";
+import { LoginPrompt } from "./LoginPrompt";
+import { PayActions, type BankLink } from "./PayActions";
+import { guestLabel, PaidStatus } from "./StatusText";
+import { hint, row } from "./ui";
 
 export type PaymentRowClient = {
   memberId: number;
   name: string;
   guests: number;
+  guestNames: string | null;
   amountLabel: string;
   transferred: boolean;
   paid: boolean;
   qrUrl: string | null;
-  bankDeepLinks: { label: string; href: string; logo: string; color: string }[];
+  bankDeepLinks: BankLink[];
 };
+
+/** Phần của riêng người đang xem: số tiền, mã QR, hoặc trạng thái đã chuyển. */
+function MyPayment({
+  me,
+  bankLine,
+  splitLabel,
+  eventId,
+}: {
+  me: PaymentRowClient;
+  bankLine: string | null;
+  splitLabel: string;
+  eventId: number;
+}) {
+  const done = me.paid || me.transferred;
+  return (
+    <div className="text-center">
+      <p className="text-[14px] font-semibold text-ink/65">
+        {me.paid ? "Bạn đã trả" : me.transferred ? "Bạn đã báo chuyển" : "Bạn cần chuyển"}
+      </p>
+      <p className="text-[38px] leading-tight font-extrabold tracking-tight tabular-nums">
+        {me.amountLabel}
+      </p>
+      <p className={hint}>
+        {splitLabel}
+        {me.guests > 0 && `, gồm bạn và ${me.guests} khách`}
+      </p>
+
+      {done ? (
+        <p
+          className={`mt-3 flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[14px] font-bold ${
+            me.paid ? "bg-success-bg text-success" : "bg-ink/5 text-ink/75"
+          }`}
+        >
+          <Icon name={me.paid ? "check" : "clock"} size={18} />
+          {me.paid ? "Admin đã nhận được tiền" : "Đang chờ admin xác nhận"}
+        </p>
+      ) : (
+        <>
+          {me.qrUrl && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={me.qrUrl}
+                alt={`Mã QR chuyển ${me.amountLabel}`}
+                width={200}
+                height={200}
+                className="mx-auto mt-3 mb-2 block size-[200px] rounded-2xl border border-ink/10 bg-white object-contain p-1.5"
+              />
+              {bankLine && <p className={hint}>{bankLine}</p>}
+              <p className={hint}>Giữ nguyên nội dung chuyển khoản để app tự nhận ra bạn.</p>
+            </>
+          )}
+          <div className="mt-3.5">
+            <PayActions eventId={eventId} banks={me.bankDeepLinks} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 export function PaymentSection({
   rows,
   me,
+  loggedIn,
   perPersonLabel,
   totalLabel,
+  headCount,
   bankLine,
   eventId,
 }: {
   rows: PaymentRowClient[];
   me: PaymentRowClient | null;
+  loggedIn: boolean;
   perPersonLabel: string;
   totalLabel: string;
+  headCount: number;
   bankLine: string | null;
   eventId: number;
 }) {
+  const split = `${totalLabel} chia ${headCount} người`;
   return (
-    <div className="rounded-2xl border border-ink/8 bg-white p-4">
-      <p className="text-[13px] font-semibold text-ink/65">
-        Tổng chi: <b className="text-ink">{totalLabel}</b> · Mỗi người:{" "}
-        <b className="text-ink">{perPersonLabel}</b>
-      </p>
-      {bankLine && (
-        <p className="mt-1 text-[12.5px] font-semibold text-ink/50">
-          {bankLine}
-        </p>
+    <div>
+      {me ? (
+        <MyPayment me={me} bankLine={bankLine} splitLabel={split} eventId={eventId} />
+      ) : (
+        <>
+          <p className="text-[24px] leading-tight font-extrabold tabular-nums">
+            {perPersonLabel}/người
+          </p>
+          <p className={`mt-0.5 mb-3.5 ${hint}`}>
+            {split}
+            {bankLine && <span className="block">{bankLine}</span>}
+          </p>
+          {!loggedIn && <LoginPrompt next={`/events/${eventId}`} goal="xem mã QR của bạn" />}
+        </>
       )}
 
-      {me && !me.transferred && !me.paid && me.qrUrl && (
-        <div className="mt-3.5 text-center">
-          <p className="mb-2 text-[13px] font-bold text-ink">
-            {me.name} ơi, quét QR để chuyển {me.amountLabel}
-            {me.guests > 0 ? ` (bạn + ${me.guests} khách)` : ""} nhé:
-          </p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={me.qrUrl}
-            alt="QR chuyển khoản"
-            className="mx-auto block h-[180px] w-[180px] rounded-[14px] border border-ink/8"
-          />
-          <p className="mt-2 text-[12px] font-semibold text-ink/45">
-            Giữ nguyên nội dung chuyển khoản để app nhận ra bạn nhé.
-          </p>
-          {me.bankDeepLinks.length > 0 && (
-            <div className="mt-3">
-              <p className="mb-1.5 text-[12px] font-semibold text-ink/45">
-                Bấm để mở app ngân hàng:
-              </p>
-              <div className="flex flex-wrap justify-center gap-1.5">
-                {me.bankDeepLinks.map((l) => (
-                  <a
-                    key={l.label}
-                    href={l.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ borderColor: `${l.color}55`, color: l.color }}
-                    className="flex items-center gap-1.5 rounded-full border-[1.5px] bg-white px-3 py-1.5 text-[12px] font-bold transition hover:brightness-95 active:scale-[0.96]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={l.logo}
-                      alt=""
-                      className="h-4 w-4 shrink-0 rounded-full border border-ink/6 object-contain"
-                    />
-                    {l.label}
-                  </a>
-                ))}
-              </div>
+      <div className="mt-5 border-t border-ink/10">
+        <CollapsibleSection
+          open
+          label={`Đã thu ${rows.filter((r) => r.paid).length}/${rows.length}`}
+        >
+          {rows.map((r) => (
+            <div key={r.memberId} className={`${row} min-h-11`}>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">
+                {r.name}
+                {r.guests > 0 && (
+                  <span className="block text-[13px] font-medium text-ink/65">
+                    {guestLabel(r)}, {r.amountLabel}
+                  </span>
+                )}
+              </span>
+              <PaidStatus paid={r.paid} transferred={r.transferred} />
             </div>
-          )}
-        </div>
-      )}
-      {me && me.transferred && !me.paid && (
-        <p className="mt-3 text-[13px] font-bold text-sky-700">
-          ⏳ {me.name} đã báo chuyển khoản, đang chờ admin xác nhận.
-        </p>
-      )}
-      {me && me.paid && (
-        <p className="mt-3 text-[13px] font-bold text-success">
-          ✅ Admin đã xác nhận nhận được khoản chuyển của {me.name}.
-        </p>
-      )}
-
-      {me && !me.transferred && !me.paid && (
-        <form action={markTransferredAction} className="mt-3 text-center">
-          <input type="hidden" name="eventId" value={eventId} />
-          <button className="rounded-xl bg-ink px-4 py-2.5 text-[13px] font-bold text-white transition active:scale-[0.97]">
-            Đã chuyển
-          </button>
-        </form>
-      )}
-
-      <div className="mt-3.5 flex flex-col">
-        {rows.map((r) => (
-          <div
-            key={r.memberId}
-            className="flex items-center justify-between border-b border-ink/6 py-2 last:border-b-0"
-          >
-            <span className="text-[13.5px] font-semibold text-ink">
-              {r.name}
-              {r.guests > 0 && (
-                <span className="font-medium text-ink/50">
-                  {" "}
-                  (+{r.guests}) · {r.amountLabel}
-                </span>
-              )}
-            </span>
-            {r.paid ? (
-              <span className="rounded-full bg-success-bg px-2.5 py-1 text-[11px] font-bold text-success">
-                Đã nhận ✓
-              </span>
-            ) : r.transferred ? (
-              <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700">
-                Đã chuyển
-              </span>
-            ) : (
-              <span className="rounded-full bg-amber-bg px-2.5 py-1 text-[11px] font-bold text-amber">
-                Chưa chuyển
-              </span>
-            )}
-          </div>
-        ))}
+          ))}
+        </CollapsibleSection>
       </div>
     </div>
   );

@@ -58,7 +58,7 @@ export function TrainingTabs({
     <>
       <nav
         aria-label="Các mục Training"
-        className="sticky top-[62px] z-[5] -mx-[18px] mb-4 flex border-b border-ink/10 bg-card px-[18px] pt-1"
+        className="sticky top-14 z-[5] -mx-5 mb-4 flex border-b border-ink/10 bg-card px-5"
       >
         {TABS.map((t) => (
           <button
@@ -69,10 +69,10 @@ export function TrainingTabs({
               show(`tab=${t.id}`);
               window.scrollTo(0, 0);
             }}
-            className={`flex h-[60px] flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap border-b-[3px] text-[12.5px] font-extrabold transition ${
+            className={`flex h-[60px] flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap border-b-[3px] text-[13px] font-extrabold transition ${
               t.id === active
                 ? "border-brand-dark text-brand-dark"
-                : "border-transparent text-ink/60 hover:text-ink"
+                : "border-transparent text-ink/65 hover:text-ink"
             }`}
           >
             <TabIcon id={t.id} />

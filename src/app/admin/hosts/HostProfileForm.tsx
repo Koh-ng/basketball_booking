@@ -1,12 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { btnPrimary, field, label } from "@/components/ui";
 import { saveHostProfileAction } from "../actions";
 import type { HostProfile } from "@/lib/hostProfiles";
-
-const inputClass =
-  "mt-[5px] w-full rounded-[10px] border border-ink/15 px-3 py-2.5 text-[13px]";
-const labelClass = "block text-[12px] font-bold text-ink/55";
 
 export function HostProfileForm({
   initial,
@@ -17,6 +14,8 @@ export function HostProfileForm({
     saveHostProfileAction,
     null,
   );
+  // Trang có nhiều form giống nhau, id phải khác nhau.
+  const key = initial?.id ?? "new";
   const [showFlash, setShowFlash] = useState(false);
 
   useEffect(() => {
@@ -29,52 +28,56 @@ export function HostProfileForm({
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-2xl border border-ink/8 bg-white p-4"
+      className="flex flex-col gap-4"
     >
       {initial && <input type="hidden" name="hostId" value={initial.id} />}
       <div>
-        <label className={labelClass}>Tên người quản lý</label>
+        <label htmlFor={`name-${key}`} className={label}>Tên người thu tiền</label>
         <input
           type="text"
+          id={`name-${key}`}
           name="name"
           defaultValue={initial?.name ?? ""}
           placeholder="VD: Khôi"
-          className={inputClass}
+          className={field}
         />
       </div>
       <div>
-        <label className={labelClass}>Mã ngân hàng (VD: MB, VCB...)</label>
+        <label htmlFor={`bankCode-${key}`} className={label}>Mã ngân hàng (VD: MB, VCB...)</label>
         <input
           type="text"
+          id={`bankCode-${key}`}
           name="bankCode"
           defaultValue={initial?.bankCode ?? ""}
           placeholder="VCB"
-          className={inputClass}
+          className={field}
         />
       </div>
       <div>
-        <label className={labelClass}>Số tài khoản</label>
+        <label htmlFor={`bankAccountNo-${key}`} className={label}>Số tài khoản</label>
         <input
           type="text"
+          id={`bankAccountNo-${key}`}
           name="bankAccountNo"
           defaultValue={initial?.bankAccountNo ?? ""}
           placeholder="0123456789"
-          className={inputClass}
+          className={field}
         />
       </div>
       <div>
-        <label className={labelClass}>Tên chủ tài khoản</label>
+        <label htmlFor={`bankAccountName-${key}`} className={label}>Tên chủ tài khoản</label>
         <input
           type="text"
+          id={`bankAccountName-${key}`}
           name="bankAccountName"
           defaultValue={initial?.bankAccountName ?? ""}
           placeholder="NGUYEN VAN A"
-          className={inputClass}
+          className={field}
         />
       </div>
 
       {state?.error && (
-        <p className="text-[12.5px] font-semibold text-danger">
+        <p role="alert" className="text-[14px] font-bold text-danger">
           {state.error}
         </p>
       )}
@@ -83,18 +86,18 @@ export function HostProfileForm({
         <button
           type="submit"
           disabled={pending}
-          className="flex-1 rounded-xl bg-brand py-3 text-[14px] font-extrabold text-white transition hover:brightness-95 disabled:opacity-50"
+          className={`w-full ${btnPrimary}`}
         >
           {pending
             ? "Đang lưu..."
             : initial
               ? "Lưu thay đổi"
-              : "Thêm người quản lý"}
+              : "Thêm người thu tiền"}
         </button>
       </div>
       {showFlash && (
-        <p className="text-center text-[12.5px] font-bold text-success">
-          ✅ Đã lưu
+        <p className="text-center text-[14px] font-bold text-success">
+          Đã lưu
         </p>
       )}
     </form>

@@ -110,7 +110,7 @@ async function getCachedEventVotes(event: Event): Promise<EventWithVotes> {
   return buildEventVotes(event, allMembers, eventVotes);
 }
 
-/** Dữ liệu trang chủ: buổi sắp tới, các buổi sau đó, và buổi vừa đá xong. */
+/** Dữ liệu trang chủ: buổi sắp tới, các buổi sau đó, và buổi vừa rồi nếu đã chốt tiền. */
 export async function getHomeData() {
   const all = await getCachedEvents();
   const sunday = upcomingSunday();
@@ -122,11 +122,21 @@ export async function getHomeData() {
   // Chưa có buổi (VD cron chưa chạy) thì để bản đọc thẳng DB tự tạo.
   const event = upcoming ?? (await getUpcomingEvent());
   const today = vnToday();
+  const past =
+    all.findLast((e) => e.eventDate <= today && isEventFinished(e)) ?? null;
+  // Buổi vừa rồi đã chốt tiền -> trang chủ nhắc người còn thiếu.
+  const payable =
+    past &&
+    (past.status === "settled" || past.status === "completed") &&
+    past.totalCost != null;
+  const [upcomingVotes, payableVotes] = await Promise.all([
+    event ? getCachedEventVotes(event) : null,
+    payable ? getCachedEventVotes(past) : null,
+  ]);
   return {
-    upcoming: event ? await getCachedEventVotes(event) : null,
+    upcoming: upcomingVotes,
     later: event ? all.filter((e) => e.eventDate > event.eventDate) : [],
-    past:
-      all.findLast((e) => e.eventDate <= today && isEventFinished(e)) ?? null,
+    payable: payableVotes,
   };
 }
 

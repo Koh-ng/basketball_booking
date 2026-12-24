@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { shortDate } from "@/components/EventHero";
+import { Icon } from "@/components/Icon";
+import { PageHeader } from "@/components/PageHeader";
+import { Segmented } from "@/components/Segmented";
+import { hint } from "@/components/ui";
 import type { Event } from "@/db/schema";
 import { getHistoryData } from "@/lib/cached";
-import { formatDateVN, formatMonthVN } from "@/lib/dates";
+import { formatMonthVN } from "@/lib/dates";
 import { isEventFinished } from "@/lib/events";
 import { formatVND } from "@/lib/money";
-import { STATUS_BADGE, STATUS_LABEL } from "@/lib/status";
+import { STATUS_LABEL } from "@/lib/status";
 
 type HistoryRow = {
   event: Event;
@@ -14,80 +19,58 @@ type HistoryRow = {
   paidCount: number;
 };
 
-function EventCard({
-  row,
-  upcoming,
-}: {
-  row: HistoryRow;
-  upcoming: boolean;
-}) {
-  const { event, goingCount, guestCount, paidCount } = row;
-  // "open" tách thành 2 sắc thái tuỳ đã tới ngày hay chưa; các trạng thái
-  // khác (settled/completed/cancelled) dùng nhãn/màu dùng chung.
-  const statusLabel =
-    event.status === "open"
-      ? upcoming
-        ? "Sắp tới"
-        : "Chờ chốt tiền"
-      : STATUS_LABEL[event.status];
-  const statusBadge =
-    event.status === "open"
-      ? upcoming
-        ? "bg-brand-soft text-brand"
-        : "bg-amber-bg text-amber"
-      : STATUS_BADGE[event.status];
+function status({ event, goingCount, paidCount }: HistoryRow, upcoming: boolean) {
+  if (event.status === "cancelled") return { text: "Đã hủy", className: "text-ink/65" };
+  if (upcoming)
+    return event.status === "open"
+      ? { text: "Đang mở", className: "text-brand-dark" }
+      : { text: STATUS_LABEL[event.status], className: "text-ink/65" };
+  if (event.status === "open") return { text: "Chờ chốt tiền", className: "text-amber" };
+  if (event.totalCost == null) return { text: "Hoàn thành", className: "text-success" };
+  return paidCount >= goingCount
+    ? { text: "Thu đủ", className: "text-success", done: true }
+    : { text: `Đã thu ${paidCount}/${goingCount}`, className: "text-amber" };
+}
+
+function EventRow({ row, upcoming }: { row: HistoryRow; upcoming: boolean }) {
+  const { event, goingCount, guestCount } = row;
+  const s = status(row, upcoming);
   return (
     <Link
       href={`/events/${event.id}`}
-      className="mb-2.5 block rounded-2xl border border-ink/8 bg-white p-[15px] transition hover:border-brand/40"
+      className="flex min-h-[60px] items-center gap-2.5 border-b border-ink/10 py-2 transition active:opacity-60"
     >
-      <div className="flex items-center justify-between">
-        <span className="text-[14.5px] font-bold text-ink">
-          {formatDateVN(event.eventDate)}
+      <span className="min-w-0 flex-1 text-[15px] font-bold text-ink">
+        {shortDate(event.eventDate)}
+        <span className="block text-[13px] font-medium text-ink/65">
+          {goingCount + guestCount} người đi
+          {event.totalCost ? `, ${formatVND(event.totalCost)}` : ""}
         </span>
-        <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${statusBadge}`}
-        >
-          {statusLabel}
-        </span>
-      </div>
-      <p className="mt-[5px] text-[12.5px] font-semibold text-ink/55">
-        {goingCount + guestCount} người đi
-        {event.totalCost
-          ? ` · Tổng chi ${formatVND(event.totalCost)} · Đã thu ${paidCount}/${goingCount}`
-          : ""}
-      </p>
+      </span>
+      <span
+        className={`flex items-center gap-1 text-[13px] font-bold whitespace-nowrap ${s.className}`}
+      >
+        {s.done && <Icon name="check" size={16} />}
+        {s.text}
+      </span>
+      <Icon name="chevron-right" size={18} className="text-ink/65" />
     </Link>
   );
 }
 
-function MonthGroups({
-  rows,
-  upcoming,
-}: {
-  rows: HistoryRow[];
-  upcoming: boolean;
-}) {
-  let lastMonth = "";
-  return (
-    <>
-      {rows.map((row) => {
-        const month = row.event.eventDate.slice(0, 7);
-        const showHeader = month !== lastMonth;
-        lastMonth = month;
-        return (
-          <div key={row.event.id}>
-            {showHeader && (
-              <h2 className="mt-1 mb-2 text-[12.5px] font-extrabold tracking-wide text-ink/45 uppercase">
-                {formatMonthVN(row.event.eventDate)}
-              </h2>
-            )}
-            <EventCard row={row} upcoming={upcoming} />
-          </div>
-        );
-      })}
-    </>
-  );
+function MonthGroups({ rows, upcoming }: { rows: HistoryRow[]; upcoming: boolean }) {
+  const months = Map.groupBy(rows, (r) => r.event.eventDate.slice(0, 7));
+  if (rows.length === 0) return <p className={hint}>Chưa có buổi nào.</p>;
+  return [...months.values()].map((group) => (
+    <section key={group[0].event.id} className="mb-5">
+      <h2 className="text-[13px] font-bold text-ink/65">
+        {formatMonthVN(group[0].event.eventDate)}
+      </h2>
+      {group.map((row) => (
+        <EventRow key={row.event.id} row={row} upcoming={upcoming} />
+      ))}
+    </section>
+  ));
 }
 
 export default async function HistoryPage() {
@@ -104,33 +87,24 @@ export default async function HistoryPage() {
 
   return (
     <div>
-      <h1 className="mb-3.5 text-[20px] font-extrabold text-ink">
-        Lịch sử các buổi
-      </h1>
-
-      {upcoming.length > 0 && (
-        <section className="mb-4">
-          <h2 className="mb-2 text-[15px] font-extrabold text-ink">
-            🔜 Sắp tới
-          </h2>
-          <MonthGroups rows={upcoming} upcoming />
-        </section>
-      )}
-
-      {past.length > 0 && (
-        <section>
-          <h2 className="mb-2 text-[15px] font-extrabold text-ink">
-            ✅ Đã qua
-          </h2>
-          <MonthGroups rows={past} upcoming={false} />
-        </section>
-      )}
-
-      {rows.length === 0 && (
-        <p className="text-[13px] font-semibold text-ink/50">
-          Chưa có buổi nào.
-        </p>
-      )}
+      <PageHeader title="Lịch sử" />
+      <Segmented
+        param="xem"
+        label="Chọn buổi"
+        initial={past.length > 0 ? "da-qua" : "sap-toi"}
+        tabs={[
+          {
+            id: "sap-toi",
+            label: "Sắp tới",
+            content: <MonthGroups rows={upcoming} upcoming />,
+          },
+          {
+            id: "da-qua",
+            label: "Đã qua",
+            content: <MonthGroups rows={past} upcoming={false} />,
+          },
+        ]}
+      />
     </div>
   );
 }

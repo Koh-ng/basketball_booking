@@ -1,5 +1,6 @@
 import { Badge } from "@/components/training/Badge";
 import { Fold } from "@/components/training/Fold";
+import { Glyph } from "@/components/training/Glyph";
 import { PlayThumb } from "@/components/training/PlayThumb";
 import { RULE_GROUPS, TERM_GROUPS, type Term } from "@/content/training/basics";
 import { getPlay } from "@/content/training/plays";
@@ -26,14 +27,14 @@ function TermRow({ term, onOpenPlay }: { term: Term; onOpenPlay: (slug: string) 
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-[68px] items-center justify-center rounded-lg bg-brand-soft text-[28px]"
+            className="flex h-[68px] items-center justify-center rounded-lg bg-brand-soft text-brand-dark"
           >
-            {term.icon}
+            {term.icon && <Glyph icon={term.icon} size={28} />}
           </span>
         )}
       </div>
       <div className="min-w-0">
-        <h3 className="text-[14.5px] font-extrabold text-ink">{term.name}</h3>
+        <h3 className="text-[15px] font-extrabold text-ink">{term.name}</h3>
         <p className="mt-0.5">{term.text}</p>
       </div>
     </li>
@@ -42,22 +43,22 @@ function TermRow({ term, onOpenPlay }: { term: Term; onOpenPlay: (slug: string) 
 
 export function BasicsTab({ onOpenPlay }: { onOpenPlay: (slug: string) => void }) {
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col">
       {RULE_GROUPS.map((g) => (
         <Fold
           key={g.title}
           title={g.title}
           text={g.note}
-          media={<Badge>{g.icon}</Badge>}
+          media={<Badge icon={g.icon} />}
         >
           <ul>
             {g.rules.map((r) => (
               <li key={r.name} className={ROW}>
-                <Badge>{r.icon}</Badge>
+                <Badge icon={r.icon} />
                 <div className="min-w-0">
-                  <h3 className="text-[14.5px] font-extrabold text-ink">{r.name}</h3>
+                  <h3 className="text-[15px] font-extrabold text-ink">{r.name}</h3>
                   <p className="mt-0.5">{r.text}</p>
-                  <p className="mt-1 text-[13px] text-ink/60">
+                  <p className="mt-1 text-[13px] text-ink/65">
                     <b className="font-extrabold">Ví dụ:</b> {r.example}
                   </p>
                 </div>
@@ -71,7 +72,7 @@ export function BasicsTab({ onOpenPlay }: { onOpenPlay: (slug: string) => void }
           key={g.title}
           title={`Từ hay nghe ${g.title.toLowerCase()}`}
           text={g.terms.map((t) => t.name).join(", ")}
-          media={<Badge>{g.icon}</Badge>}
+          media={<Badge icon={g.icon} />}
         >
           <ul>
             {g.terms.map((t) => (

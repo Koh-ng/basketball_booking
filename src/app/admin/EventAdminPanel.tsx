@@ -1,7 +1,12 @@
 import { CollapsibleSection } from "@/components/CollapsibleSection";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { CopyButton } from "@/components/CopyButton";
+import { shortDate } from "@/components/EventHero";
+import { Icon } from "@/components/Icon";
+import { guestLabel } from "@/components/StatusText";
+import { btnPlain, btnPrimary, btnSmall, card, field, hint, label, row } from "@/components/ui";
 import type { BankTransaction } from "@/db/schema";
-import type { EventWithVotes } from "@/lib/events";
+import type { EventWithVotes, VoteRow } from "@/lib/events";
 import type { HostProfile } from "@/lib/hostProfiles";
 import {
   courtBookingMessage,
@@ -10,7 +15,7 @@ import {
   voteReminderMessage,
 } from "@/lib/messages";
 import { formatVND, perPersonAmount } from "@/lib/money";
-import { STATUS_BADGE, STATUS_LABEL } from "@/lib/status";
+import { STATUS_BADGE, STATUS_LABEL, type EventStatus } from "@/lib/status";
 import { AttendanceEditor } from "./AttendanceEditor";
 import { UnmatchedTransactions } from "./UnmatchedTransactions";
 import {
@@ -26,20 +31,68 @@ import {
 function StatusForm({
   eventId,
   status,
-  label,
-  className,
+  children,
 }: {
   eventId: number;
-  status: "open" | "settled" | "completed" | "cancelled";
-  label: string;
-  className: string;
+  status: EventStatus;
+  children: React.ReactNode;
 }) {
   return (
     <form action={setEventStatusAction}>
       <input type="hidden" name="eventId" value={eventId} />
       <input type="hidden" name="status" value={status} />
-      <button className={className}>{label}</button>
+      {children}
     </form>
+  );
+}
+
+/** Một người trong danh sách thu tiền, kèm nút xác nhận hoặc bỏ xác nhận. */
+function PayRow({
+  eventId,
+  person,
+  amount,
+  bankTx,
+}: {
+  eventId: number;
+  person: VoteRow;
+  amount: number;
+  bankTx?: BankTransaction;
+}) {
+  const note = person.paid
+    ? bankTx
+      ? `Ngân hàng báo ${formatVND(bankTx.amount)}, ${bankTx.transactionDate}`
+      : null
+    : person.transferred
+      ? "Đã báo chuyển"
+      : "Chưa chuyển";
+  return (
+    <div className={row}>
+      <span className="min-w-0 flex-1 text-[15px] font-bold text-ink">
+        {person.member.name}
+        {person.guests > 0 && (
+          <span className="text-[13px] font-medium text-ink/65">
+            {" "}
+            {guestLabel(person)}, {formatVND(amount)}
+          </span>
+        )}
+        {note && <span className="block text-[13px] font-medium text-ink/65">{note}</span>}
+      </span>
+      {/*
+        Admin luôn tự xác nhận được "Đã nhận", kể cả khi thành viên chưa bấm
+        "Đã chuyển".
+      */}
+      <form action={togglePaidAction}>
+        <input type="hidden" name="eventId" value={eventId} />
+        <input type="hidden" name="memberId" value={person.member.id} />
+        <input type="hidden" name="paid" value={person.paid ? "false" : "true"} />
+        <button
+          aria-label={`${person.paid ? "Bỏ xác nhận" : "Đã nhận"}: ${person.member.name}`}
+          className={btnSmall}
+        >
+          {person.paid ? "Bỏ xác nhận" : "Đã nhận"}
+        </button>
+      </form>
+    </div>
   );
 }
 
@@ -75,287 +128,277 @@ export function EventAdminPanel({
   // Người đã là mặc định thì bỏ khỏi danh sách chọn riêng — chọn "Mặc định" là đủ.
   const selectableHosts = hosts.filter((h) => h.id !== defaultHost?.id);
 
+  const collecting =
+    (event.status === "settled" || event.status === "completed") &&
+    event.totalCost != null;
+  const amountOf = (r: VoteRow) => per * (1 + r.guests);
+  const paid = going.filter((r) => r.paid);
+  // Người đã báo chuyển lên trước, vì chỉ còn chờ admin xem tài khoản.
+  const unpaid = going
+    .filter((r) => !r.paid)
+    .sort((a, b) => Number(b.transferred) - Number(a.transferred));
+  const sum = (rows: VoteRow[]) => rows.reduce((s, r) => s + amountOf(r), 0);
+  const editId = `sua-${event.id}`;
+
   return (
-    <section className="rounded-2xl border border-ink/8 bg-white p-4">
-      <div className="mb-2.5 flex items-center justify-between gap-2">
-        <span className="text-[12.5px] font-semibold text-ink/50">
-          {data.headCount} người đi
-        </span>
+    <section>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[24px] leading-tight font-extrabold tracking-tight text-ink">
+            {data.headCount} người đi
+          </p>
+          <p className="mt-0.5 text-[14px] font-medium text-ink/65">
+            {event.startTime} – {event.endTime}
+            {effectiveHost && `, ${effectiveHost.name} thu tiền`}
+          </p>
+          {event.note && (
+            <p className="mt-0.5 text-[14px] font-medium text-ink/65">{event.note}</p>
+          )}
+        </div>
         <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${STATUS_BADGE[event.status]}`}
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold ${STATUS_BADGE[event.status]}`}
         >
           {STATUS_LABEL[event.status]}
         </span>
       </div>
 
-      <form
-        action={updateEventTimeAction}
-        className="mb-3 flex items-center gap-2"
-      >
-        <input type="hidden" name="eventId" value={event.id} />
-        <label className="shrink-0 text-[12px] font-bold text-ink/55">
-          ⏰ Giờ chơi:
-        </label>
-        <input
-          type="time"
-          name="startTime"
-          defaultValue={event.startTime}
-          className="flex-1 rounded-[10px] border border-ink/15 px-2.5 py-2 text-[12.5px]"
-        />
-        <span className="text-ink/40">–</span>
-        <input
-          type="time"
-          name="endTime"
-          defaultValue={event.endTime}
-          className="flex-1 rounded-[10px] border border-ink/15 px-2.5 py-2 text-[12.5px]"
-        />
-        <button className="shrink-0 rounded-[10px] border border-ink/15 bg-white px-3 py-2 text-[12px] font-bold text-ink hover:bg-ink/3">
-          Lưu
-        </button>
-      </form>
+      {event.status === "cancelled" && (
+        <div className="mt-4">
+          <StatusForm eventId={event.id} status="open">
+            <button className={`w-full ${btnPlain}`}>Mở lại buổi</button>
+          </StatusForm>
+        </div>
+      )}
 
-      {hosts.length > 0 && (
-        <form
-          action={setEventHostAction}
-          className="mb-3 flex items-center gap-2"
-        >
+      {event.status === "open" && data.goingCount > 0 && (
+        <form action={settleEventAction} className={`mt-4 ${card}`}>
           <input type="hidden" name="eventId" value={event.id} />
-          <label className="shrink-0 text-[12px] font-bold text-ink/55">
-            🧑‍💼 Quản lý nhận tiền:
+          <label htmlFor={`cost-${event.id}`} className="block text-[15px] font-extrabold">
+            Tổng chi phí
           </label>
-          <select
-            name="hostId"
-            defaultValue={event.hostId ?? ""}
-            className="flex-1 rounded-[10px] border border-ink/15 px-2.5 py-2 text-[12.5px]"
-          >
-            <option value="">
-              — Mặc định{defaultHost ? ` (${defaultHost.name})` : ""} —
-            </option>
-            {selectableHosts.map((h) => (
-              <option key={h.id} value={h.id}>
-                {h.name}
-              </option>
-            ))}
-          </select>
-          <button className="shrink-0 rounded-[10px] border border-ink/15 bg-white px-3 py-2 text-[12px] font-bold text-ink hover:bg-ink/3">
-            Lưu
-          </button>
+          <p className={hint}>Tiền sân, nước, chia đều cho {data.headCount} người.</p>
+          <div className="mt-2.5 flex gap-2">
+            <input
+              id={`cost-${event.id}`}
+              type="text"
+              name="totalCost"
+              inputMode="numeric"
+              placeholder="VD: 500000"
+              className={field}
+            />
+            <button className={`shrink-0 ${btnPrimary}`}>Chốt chia tiền</button>
+          </div>
         </form>
       )}
 
-      {(event.status === "open" || event.status === "settled") && (
-        <CollapsibleSection label="🧑‍🤝‍🧑 Quản lý thành viên">
-          <AttendanceEditor eventId={event.id} rows={data.rows} />
-        </CollapsibleSection>
-      )}
-
-      {event.status === "cancelled" && (
-        <div className="space-y-2.5">
-          <p className="text-[13px] font-bold text-ink/50">
-            ⚠️ Buổi này đã hủy
-          </p>
-          <StatusForm
-            eventId={event.id}
-            status="open"
-            label="Mở lại buổi"
-            className="rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-[12.5px] font-bold text-ink hover:bg-ink/3"
-          />
+      {event.status === "open" && showVoteReminders && (
+        <div className="mt-5">
+          <h2 className="text-[16px] font-extrabold text-ink">Tin nhắn soạn sẵn</h2>
+          {[
+            { title: "Đặt sân", text: courtBookingMessage(event) },
+            { title: "Nhắc vote", text: voteReminderMessage(data) },
+            { title: "Nhắc giờ chơi", text: gameDayMessage(data) },
+          ].map((m) => (
+            <div key={m.title} className={row}>
+              <span className="flex-1 text-[15px] font-semibold text-ink">{m.title}</span>
+              <CopyButton label="Copy" text={m.text} />
+            </div>
+          ))}
         </div>
       )}
 
-      {event.status === "open" && (
-        <div className="space-y-3">
-          {showVoteReminders && (
-            <div className="flex flex-col gap-2">
-              <CopyButton
-                className="w-full"
-                label="📋 Copy tin đặt sân"
-                text={courtBookingMessage(event)}
-              />
-              <CopyButton
-                className="w-full"
-                label="📋 Copy tin nhắc vote"
-                text={voteReminderMessage(data)}
-              />
-              <CopyButton
-                className="w-full"
-                label="📋 Copy tin nhắc giờ chơi"
-                text={gameDayMessage(data)}
-              />
+      {collecting && (
+        <div className="mt-4">
+          <div className="flex items-end justify-between gap-3">
+            <p className="text-[13px] font-medium text-ink/65">
+              Đã nhận
+              <span className="block text-[28px] leading-tight font-extrabold tracking-tight text-ink tabular-nums">
+                {formatVND(sum(paid))}
+              </span>
+            </p>
+            <p className="pb-1 text-right text-[13px] font-medium text-ink/65 tabular-nums">
+              {paid.length}/{going.length} người
+              <span className="block">
+                {formatVND(event.totalCost!)}, mỗi người {formatVND(per)}
+              </span>
+            </p>
+          </div>
+          <div aria-hidden="true" className="mt-2 mb-3 h-1.5 overflow-hidden rounded-full bg-ink/8">
+            <div
+              className="h-full rounded-full bg-success"
+              style={{ width: `${going.length ? (paid.length / going.length) * 100 : 0}%` }}
+            />
+          </div>
+
+          <UnmatchedTransactions
+            data={data}
+            transactions={transactions.filter((t) => t.memberId === null)}
+          />
+
+          {unpaid.map((r) => (
+            <PayRow key={r.member.id} eventId={event.id} person={r} amount={amountOf(r)} />
+          ))}
+          {unpaid.length === 0 && (
+            <p className="flex items-center gap-2 py-2 text-[15px] font-bold text-success">
+              <Icon name="check" />
+              Đã thu đủ
+            </p>
+          )}
+          {paid.length > 0 && (
+            <div className="border-t border-ink/10">
+              <CollapsibleSection label={`${paid.length} người đã nhận tiền`}>
+                {paid.map((r) => (
+                  <PayRow
+                    key={r.member.id}
+                    eventId={event.id}
+                    person={r}
+                    amount={amountOf(r)}
+                    bankTx={viaBank.get(r.member.id)}
+                  />
+                ))}
+              </CollapsibleSection>
             </div>
           )}
 
-          {data.goingCount > 0 && (
-            <form action={settleEventAction} className="space-y-2">
+          <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-[5] -mx-5 flex gap-2.5 border-t border-ink/10 bg-card px-5 py-3">
+            <CopyButton
+              primary
+              className="flex-1"
+              label="Copy tin nhắc tiền"
+              text={paymentReminderMessage(data, effectiveHost)}
+            />
+            <a href={`#${editId}`} className={btnPlain}>
+              <Icon name="sliders-horizontal" size={18} />
+              Sửa
+            </a>
+          </div>
+        </div>
+      )}
+
+      {event.status === "completed" && event.totalCost == null && (
+        <p className="mt-4 flex items-center gap-2 text-[15px] font-bold text-success">
+          <Icon name="check" />
+          Đã kết thúc, không thu tiền
+        </p>
+      )}
+
+      <div id={editId} className="mt-5 scroll-mt-16">
+        <h2 className="text-[16px] font-extrabold text-ink">Chỉnh sửa buổi</h2>
+        {(event.status === "open" || event.status === "settled") && (
+          <CollapsibleSection label="Điểm danh, sửa vote">
+            <AttendanceEditor eventId={event.id} rows={data.rows} />
+          </CollapsibleSection>
+        )}
+        <CollapsibleSection label="Giờ chơi, người thu tiền, ghi chú">
+          <div className="space-y-4">
+            <form action={updateEventTimeAction}>
               <input type="hidden" name="eventId" value={event.id} />
-              <label className="block text-[12.5px] font-semibold text-ink/60">
-                Nhập tổng chi phí (tiền sân, nước...) để chia đều cho{" "}
-                {data.headCount} người đi:
+              <span className={label}>Giờ chơi</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="time"
+                  name="startTime"
+                  aria-label="Giờ bắt đầu"
+                  defaultValue={event.startTime}
+                  className={field}
+                />
+                <input
+                  type="time"
+                  name="endTime"
+                  aria-label="Giờ kết thúc"
+                  defaultValue={event.endTime}
+                  className={field}
+                />
+                <button className={`shrink-0 ${btnPlain}`}>Lưu</button>
+              </div>
+            </form>
+            {hosts.length > 0 && (
+              <form action={setEventHostAction}>
+                <input type="hidden" name="eventId" value={event.id} />
+                <label htmlFor={`host-${event.id}`} className={label}>
+                  Người thu tiền
+                </label>
+                <div className="flex gap-2">
+                  <select
+                    id={`host-${event.id}`}
+                    name="hostId"
+                    defaultValue={event.hostId ?? ""}
+                    className={field}
+                  >
+                    <option value="">
+                      Mặc định{defaultHost ? ` (${defaultHost.name})` : ""}
+                    </option>
+                    {selectableHosts.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button className={`shrink-0 ${btnPlain}`}>Lưu</button>
+                </div>
+              </form>
+            )}
+            <form action={updateNoteAction}>
+              <input type="hidden" name="eventId" value={event.id} />
+              <label htmlFor={`note-${event.id}`} className={label}>
+                Ghi chú
               </label>
               <div className="flex gap-2">
                 <input
+                  id={`note-${event.id}`}
                   type="text"
-                  name="totalCost"
-                  inputMode="numeric"
-                  placeholder="VD: 500000"
-                  className="flex-1 rounded-[10px] border border-ink/15 px-3 py-2.5 text-[13px]"
+                  name="note"
+                  defaultValue={event.note ?? ""}
+                  placeholder="Sân, lưu ý..."
+                  className={field}
                 />
-                <button className="rounded-[10px] bg-brand px-4 text-[13px] font-extrabold text-white hover:brightness-95">
-                  Chốt chia tiền
-                </button>
+                <button className={`shrink-0 ${btnPlain}`}>Lưu</button>
               </div>
             </form>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            <StatusForm
-              eventId={event.id}
-              status="completed"
-              label="✅ Kết thúc buổi"
-              className="rounded-[10px] border border-success-border bg-success-bg px-3 py-2.5 text-[12.5px] font-bold text-success hover:brightness-95"
-            />
-            <StatusForm
-              eventId={event.id}
-              status="cancelled"
-              label="Hủy buổi"
-              className="rounded-[10px] border border-danger-border bg-danger-bg px-3 py-2.5 text-[12.5px] font-bold text-danger hover:brightness-95"
-            />
           </div>
-        </div>
-      )}
-
-      {(event.status === "settled" || event.status === "completed") &&
-        event.totalCost != null && (
-          <div className="space-y-3">
-            <p className="text-[13px] font-semibold text-ink/65">
-              Tổng chi <b className="text-ink">{formatVND(event.totalCost)}</b>{" "}
-              / {data.headCount} người ={" "}
-              <b className="text-ink">{formatVND(per)}</b>/người
-            </p>
-
-            <UnmatchedTransactions
-              data={data}
-              transactions={transactions.filter((t) => t.memberId === null)}
-            />
-
-            <div>
-              {going.map((r) => (
-                <div
-                  key={r.member.id}
-                  className="flex items-center justify-between border-b border-ink/6 py-[7px] last:border-b-0"
-                >
-                  <span className="text-[13.5px] font-semibold text-ink">
-                    {r.member.name}
-                    {r.guests > 0 && (
-                      <span className="font-medium text-ink/50">
-                        {" "}
-                        (+{r.guests}) · {formatVND(per * (1 + r.guests))}
-                      </span>
-                    )}
-                    {r.paid && viaBank.has(r.member.id) && (
-                      <span className="block text-[11px] font-medium text-ink/45">
-                        🏦 {formatVND(viaBank.get(r.member.id)!.amount)} ·{" "}
-                        {viaBank.get(r.member.id)!.transactionDate}
-                      </span>
-                    )}
-                  </span>
-                  {/*
-                    Admin luôn tự xác nhận được "Đã nhận", kể cả khi thành
-                    viên chưa bấm "Đã chuyển" — nhãn chỉ cho biết thành viên
-                    đã tự báo chuyển hay chưa.
-                  */}
-                  <form action={togglePaidAction}>
-                    <input type="hidden" name="eventId" value={event.id} />
-                    <input
-                      type="hidden"
-                      name="memberId"
-                      value={r.member.id}
-                    />
-                    <input
-                      type="hidden"
-                      name="paid"
-                      value={r.paid ? "false" : "true"}
-                    />
-                    <button
-                      className={`rounded-full border px-[11px] py-[5px] text-[11px] font-bold transition-all duration-150 active:scale-[0.94] ${
-                        r.paid
-                          ? "border-success-border bg-success-bg text-success hover:border-success/60 hover:bg-success-bg/70"
-                          : r.transferred
-                            ? "border-sky-200 bg-sky-50 text-sky-700 hover:border-sky-400"
-                            : "border-amber-border bg-amber-bg text-amber hover:border-amber/60 hover:bg-amber-bg/70"
-                      }`}
-                    >
-                      {r.paid
-                        ? "Đã nhận ✓ (bấm để bỏ)"
-                        : r.transferred
-                          ? "Đã chuyển · bấm Đã nhận"
-                          : "Chưa chuyển · bấm Đã nhận"}
-                    </button>
-                  </form>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <CopyButton
-                label="📋 Copy tin nhắc chuyển khoản"
-                text={paymentReminderMessage(data, effectiveHost)}
-              />
+        </CollapsibleSection>
+        {event.status !== "cancelled" && (
+          <CollapsibleSection
+            label={
+              event.status === "open"
+                ? "Kết thúc hoặc hủy buổi"
+                : event.status === "settled"
+                  ? "Sửa tổng chi phí, kết thúc buổi"
+                  : "Mở lại buổi"
+            }
+          >
+            <div className="flex flex-col gap-2.5">
               {event.status === "settled" && (
                 <form action={unsettleEventAction}>
                   <input type="hidden" name="eventId" value={event.id} />
-                  <button className="rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-[12.5px] font-bold text-ink hover:bg-ink/3">
-                    Sửa lại tổng chi phí
-                  </button>
+                  <button className={`w-full ${btnPlain}`}>Sửa lại tổng chi phí</button>
                 </form>
               )}
-              {event.status === "settled" && (
-                <StatusForm
-                  eventId={event.id}
-                  status="completed"
-                  label="✅ Kết thúc buổi"
-                  className="rounded-[10px] border border-success-border bg-success-bg px-3 py-2.5 text-[12.5px] font-bold text-success hover:brightness-95"
-                />
+              {event.status !== "completed" && (
+                <StatusForm eventId={event.id} status="completed">
+                  <button className={`w-full ${btnPlain}`}>
+                    <Icon name="check" className="text-success" />
+                    Kết thúc buổi
+                  </button>
+                </StatusForm>
+              )}
+              {event.status === "open" && (
+                <StatusForm eventId={event.id} status="cancelled">
+                  <ConfirmButton
+                    label="Hủy buổi"
+                    question={`Hủy buổi ${shortDate(event.eventDate)}?`}
+                  />
+                </StatusForm>
               )}
               {event.status === "completed" && (
-                <StatusForm
-                  eventId={event.id}
-                  status="open"
-                  label="Mở lại buổi"
-                  className="rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-[12.5px] font-bold text-ink hover:bg-ink/3"
-                />
+                <StatusForm eventId={event.id} status="open">
+                  <button className={`w-full ${btnPlain}`}>Mở lại buổi</button>
+                </StatusForm>
               )}
             </div>
-          </div>
+          </CollapsibleSection>
         )}
-
-      {event.status === "completed" && event.totalCost == null && (
-        <div className="space-y-2.5">
-          <p className="text-[13px] font-semibold text-success">
-            ✅ Buổi đã kết thúc (không thu tiền)
-          </p>
-          <StatusForm
-            eventId={event.id}
-            status="open"
-            label="Mở lại buổi"
-            className="rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-[12.5px] font-bold text-ink hover:bg-ink/3"
-          />
-        </div>
-      )}
-
-      <form action={updateNoteAction} className="mt-3 flex gap-2">
-        <input type="hidden" name="eventId" value={event.id} />
-        <input
-          type="text"
-          name="note"
-          defaultValue={event.note ?? ""}
-          placeholder="Ghi chú (sân, lưu ý...)"
-          className="flex-1 rounded-[10px] border border-ink/15 px-3 py-2.5 text-[13px]"
-        />
-        <button className="rounded-[10px] border border-ink/15 bg-white px-3.5 text-[12.5px] font-bold text-ink hover:bg-ink/3">
-          Lưu
-        </button>
-      </form>
+      </div>
     </section>
   );
 }

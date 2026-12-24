@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { btnPrimary, field, label } from "@/components/ui";
 import type { HostProfile } from "@/lib/hostProfiles";
 import { createEventAction } from "../actions";
 
@@ -20,67 +21,55 @@ export function CreateEventForm({
   const selectableHosts = hosts.filter((h) => h.id !== defaultHost?.id);
 
   return (
-    <form
-      action={formAction}
-      className="mb-3.5 flex flex-col gap-2 rounded-2xl border border-ink/8 bg-white p-3.5"
-    >
-      <label className="block text-[12px] font-bold text-ink/55">
-        Mở buổi mới cho ngày
-      </label>
-      <div className="flex gap-2">
-        <input
-          type="date"
-          name="eventDate"
-          required
-          className="flex-1 rounded-[10px] border border-ink/15 px-3 py-2.5 text-[13px]"
-        />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-[10px] bg-brand px-4 text-[13px] font-extrabold text-white hover:brightness-95 disabled:opacity-50"
-        >
-          {pending ? "Đang tạo..." : "Tạo buổi"}
-        </button>
-      </div>
-      <div className="flex items-center gap-2">
-        <label className="shrink-0 text-[12px] font-bold text-ink/55">
-          ⏰ Giờ chơi
+    <form action={formAction} className="flex flex-col gap-3.5">
+      <div>
+        <label htmlFor="new-date" className={label}>
+          Ngày
         </label>
-        <input
-          type="time"
-          name="startTime"
-          defaultValue="11:00"
-          className="flex-1 rounded-[10px] border border-ink/15 px-3 py-2.5 text-[13px]"
-        />
-        <span className="text-ink/40">–</span>
-        <input
-          type="time"
-          name="endTime"
-          defaultValue="13:00"
-          className="flex-1 rounded-[10px] border border-ink/15 px-3 py-2.5 text-[13px]"
-        />
+        <input id="new-date" type="date" name="eventDate" required className={field} />
+      </div>
+      <div>
+        <span className={label}>Giờ chơi</span>
+        <div className="flex gap-2">
+          <input
+            type="time"
+            name="startTime"
+            aria-label="Giờ bắt đầu"
+            defaultValue="11:00"
+            className={field}
+          />
+          <input
+            type="time"
+            name="endTime"
+            aria-label="Giờ kết thúc"
+            defaultValue="13:00"
+            className={field}
+          />
+        </div>
       </div>
       {hosts.length > 0 && (
-        <select
-          name="hostId"
-          defaultValue=""
-          className="rounded-[10px] border border-ink/15 px-3 py-2.5 text-[13px]"
-        >
-          <option value="">
-            🧑‍💼 Quản lý — Mặc định{defaultHost ? ` (${defaultHost.name})` : ""}
-          </option>
-          {selectableHosts.map((h) => (
-            <option key={h.id} value={h.id}>
-              🧑‍💼 Quản lý — {h.name}
-            </option>
-          ))}
-        </select>
+        <div>
+          <label htmlFor="new-host" className={label}>
+            Người thu tiền
+          </label>
+          <select id="new-host" name="hostId" defaultValue="" className={field}>
+            <option value="">Mặc định{defaultHost ? ` (${defaultHost.name})` : ""}</option>
+            {selectableHosts.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.name}
+              </option>
+            ))}
+          </select>
+        </div>
       )}
       {state?.error && (
-        <p className="text-[12.5px] font-semibold text-danger">
+        <p role="alert" className="text-[14px] font-bold text-danger">
           {state.error}
         </p>
       )}
+      <button type="submit" disabled={pending} className={btnPrimary}>
+        {pending ? "Đang tạo..." : "Tạo buổi"}
+      </button>
     </form>
   );
 }

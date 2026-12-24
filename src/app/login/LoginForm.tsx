@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { btnPrimary, field, hint, label } from "@/components/ui";
 import { memberLoginAction } from "../memberActions";
 
 export function LoginForm({
@@ -15,21 +16,22 @@ export function LoginForm({
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-2xl border border-ink/8 bg-white p-4"
+      className="flex flex-col gap-4"
     >
       <input type="hidden" name="next" value={next} />
       <div>
-        <label className="block text-[12px] font-bold text-ink/55">
+        <label htmlFor="memberId" className={label}>
           Bạn là ai?
         </label>
         <select
+          id="memberId"
           name="memberId"
           defaultValue=""
           required
-          className="mt-[5px] w-full rounded-[10px] border border-ink/15 bg-white px-3 py-2.5 text-sm font-semibold text-ink"
+          className={field}
         >
           <option value="" disabled>
-            — Chọn tên của bạn —
+            Chọn tên của bạn
           </option>
           {members.map((m) => (
             <option key={m.id} value={m.id}>
@@ -40,24 +42,25 @@ export function LoginForm({
       </div>
 
       <div>
-        <label className="block text-[12px] font-bold text-ink/55">
+        <label htmlFor="pin" className={label}>
           Mã PIN
         </label>
         <input
           type="password"
+          id="pin"
           name="pin"
           inputMode="numeric"
           autoComplete="off"
           placeholder="Mặc định 123456"
-          className="mt-[5px] w-full rounded-[10px] border border-ink/15 px-3 py-2.5 text-sm font-semibold tracking-widest text-ink"
+          className={`${field} tracking-widest`}
         />
-        <p className="mt-1.5 text-[11.5px] font-semibold text-ink/40">
+        <p className={`mt-1.5 ${hint}`}>
           Chưa từng đổi PIN thì cứ nhập 123456.
         </p>
       </div>
 
       {state?.error && (
-        <p className="text-[12.5px] font-semibold text-danger">
+        <p role="alert" className="text-[14px] font-bold text-danger">
           {state.error}
         </p>
       )}
@@ -65,7 +68,7 @@ export function LoginForm({
       <button
         type="submit"
         disabled={pending}
-        className="mt-1 rounded-xl bg-brand py-3 text-[14px] font-extrabold text-white transition hover:brightness-95 active:scale-[0.98] disabled:opacity-50"
+        className={`w-full ${btnPrimary}`}
       >
         {pending ? "Đang đăng nhập..." : "Đăng nhập"}
       </button>

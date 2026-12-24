@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 import { Choice } from "@/components/training/Choice";
 import { PlayDiagram, type Speed } from "@/components/training/PlayDiagram";
 import { PlayThumb } from "@/components/training/PlayThumb";
@@ -50,8 +51,9 @@ export function PlaysTab({
               }`}
             >
               <PlayThumb play={p} step={p.cover} />
-              <span className="block py-1 text-center text-[12px] font-extrabold text-ink/70">
-                {p.kind === "attack" ? "⚔️" : "🛡️"} {KIND_LABEL[p.kind]}
+              <span className="flex items-center justify-center gap-1 py-1 text-[12px] font-extrabold text-ink/70">
+                <Icon name={p.kind === "attack" ? "swords" : "shield"} size={14} />
+                {KIND_LABEL[p.kind]}
               </span>
             </button>
           );
@@ -59,10 +61,10 @@ export function PlaysTab({
       </div>
 
       <h2 className="mt-4 text-[17px] font-extrabold text-ink">{play.title}</h2>
-      <p className="mb-2.5 text-[13.5px] font-semibold text-ink/60">{play.lesson}.</p>
+      <p className="mb-2.5 text-[14px] font-semibold text-ink/65">{play.lesson}.</p>
       <PlayDiagram key={play.slug} play={play} speed={speed} onSpeed={setSpeed} />
 
-      <dl className="mt-3 rounded-2xl border border-ink/8 bg-white p-4 text-[13.5px] leading-relaxed">
+      <dl className="mt-3 rounded-2xl border border-ink/8 bg-white p-4 text-[14px] leading-relaxed">
         <dt className="font-extrabold text-ink">Khi nào nên dùng</dt>
         <dd className="mt-0.5 font-semibold text-ink/75">{play.when}</dd>
         <dt className="mt-3 font-extrabold text-ink">Lỗi hay gặp</dt>

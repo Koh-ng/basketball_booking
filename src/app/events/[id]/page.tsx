@@ -1,7 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { AttendanceList } from "@/components/AttendanceList";
+import { EventHero, shortDate } from "@/components/EventHero";
 import { LoginPrompt } from "@/components/LoginPrompt";
+import { BackLink, PageHeader } from "@/components/PageHeader";
 import {
   PaymentSection,
   type PaymentRowClient,
@@ -9,8 +11,7 @@ import {
 import { VoteLockNotice } from "@/components/VoteLockNotice";
 import { VotePanel } from "@/components/VotePanel";
 import { getEventPageData, getViewer } from "@/lib/cached";
-import { googleCalendarUrl } from "@/lib/calendar";
-import { formatDateVN, voteDeadlineLabel } from "@/lib/dates";
+import { voteDeadlineShort } from "@/lib/dates";
 import { isEventFinished, voteLockState } from "@/lib/events";
 import { bankInfoFromHost } from "@/lib/hostProfiles";
 import { formatVND, perPersonAmount } from "@/lib/money";
@@ -50,7 +51,7 @@ export default async function EventDetailPage({
   if (payable) {
     const bank = host ? bankInfoFromHost(host) : null;
     bankLine = bank
-      ? `CK: ${bank.bankCode} ${bank.accountNo} (${bank.accountName})`
+      ? `${bank.bankCode} ${bank.accountNo} · ${bank.accountName}`
       : null;
     paymentRows = going.map((r) => {
       const amount = per * (1 + r.guests);
@@ -59,6 +60,7 @@ export default async function EventDetailPage({
         memberId: r.member.id,
         name: r.member.name,
         guests: r.guests,
+        guestNames: r.guestNames,
         amountLabel: formatVND(amount),
         transferred: r.transferred,
         paid: r.paid,
@@ -75,82 +77,16 @@ export default async function EventDetailPage({
     });
   }
 
-  return (
-    <div>
-      <Link
-        href="/history"
-        className="mb-3.5 inline-block text-[13px] font-bold text-ink/50"
-      >
-        ← Lịch sử
-      </Link>
-      <div className="rounded-2xl border border-ink/8 bg-white p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-[19px] font-extrabold text-ink">
-            {formatDateVN(event.eventDate)}
-          </h1>
-          <span
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${STATUS_BADGE[event.status]}`}
-          >
-            {STATUS_LABEL[event.status]}
-          </span>
-        </div>
-        <p className="mt-1 text-[13px] font-semibold text-ink/60">
-          ⏰ {event.startTime}–{event.endTime}
-        </p>
-        {event.status === "cancelled" && (
-          <p className="mt-2 text-[13px] font-bold text-ink/45">
-            ⚠️ Buổi này đã hủy
-          </p>
-        )}
-        {event.note && (
-          <p className="mt-2 text-[12.5px] text-ink/55">📝 {event.note}</p>
-        )}
-        {event.totalCost != null && (
-          <p className="mt-2 text-[13px] font-semibold text-ink/65">
-            Tổng chi <b className="text-ink">{formatVND(event.totalCost)}</b>{" "}
-            / {data.headCount} người ={" "}
-            <b className="text-ink">{formatVND(per)}</b>/người
-          </p>
-        )}
-        {votable && (
-          <div className="mt-3 flex gap-2">
-            <a
-              href={googleCalendarUrl(event)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-ink/15 bg-white px-3 py-1.5 text-[12px] font-bold text-ink/70 transition hover:border-ink/30"
-            >
-              📅 Thêm vào Google Calendar
-            </a>
-          </div>
-        )}
-      </div>
+  const back = { href: "/history", label: "Lịch sử" };
 
-      {payable && (
-        <div className="mt-3.5">
-          <h2 className="mb-2 text-[15px] font-extrabold text-ink">
-            💸 Tiền sân
-          </h2>
-          <PaymentSection
-            rows={paymentRows}
-            me={
-              me
-                ? (paymentRows.find((r) => r.memberId === me.id) ?? null)
-                : null
-            }
-            totalLabel={formatVND(event.totalCost ?? 0)}
-            perPersonLabel={formatVND(per)}
-            bankLine={bankLine}
-            eventId={event.id}
-          />
-        </div>
-      )}
-
-      {votable && lock.reason === "deadline" && (
-        <VoteLockNotice deadlineLabel={voteDeadlineLabel(event.eventDate)} />
-      )}
-
-      {votable && (
+  if (votable) {
+    return (
+      <div>
+        <BackLink {...back} />
+        <EventHero event={event} />
+        {lock.reason === "deadline" && (
+          <VoteLockNotice deadlineLabel={voteDeadlineShort(event.eventDate)} />
+        )}
         <div className="mt-3.5">
           {me ? (
             <VotePanel
@@ -163,60 +99,51 @@ export default async function EventDetailPage({
                 guestNames: myRow?.guestNames ?? null,
               }}
               locked={lock.locked}
-              lockedMessage={lock.message}
-              deadlineLabel={voteDeadlineLabel(event.eventDate)}
+              lockedMessage={lock.reason === "deadline" ? null : lock.message}
+              deadlineLabel={voteDeadlineShort(event.eventDate)}
             />
           ) : (
-            <LoginPrompt next={`/events/${event.id}`} />
+            !lock.locked && <LoginPrompt next={`/events/${event.id}`} />
           )}
         </div>
-      )}
-
-      <div className="mt-3.5 rounded-2xl border border-ink/8 bg-white p-4">
-        <h2 className="mb-2 text-[14px] font-extrabold text-ink">
-          Người đi ({data.headCount})
-        </h2>
-        {going.length === 0 && (
-          <p className="text-[13px] font-semibold text-ink/50">
-            Không có ai tham gia.
-          </p>
-        )}
-        <div>
-          {going.map((r) => (
-            <div
-              key={r.member.id}
-              className="flex items-center justify-between border-b border-ink/6 py-2 last:border-b-0"
-            >
-              <span className="text-[13.5px] font-semibold text-ink">
-                {r.member.name}
-                {r.guests > 0 && (
-                  <span className="font-medium text-ink/50">
-                    {" "}
-                    (+{r.guests} khách
-                    {r.guestNames ? `: ${r.guestNames}` : ""})
-                  </span>
-                )}
-              </span>
-              {(event.status === "settled" ||
-                event.status === "completed") &&
-                event.totalCost != null &&
-                (r.paid ? (
-                  <span className="rounded-full bg-success-bg px-2.5 py-1 text-[11px] font-bold text-success">
-                    Đã nhận ✓
-                  </span>
-                ) : r.transferred ? (
-                  <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700">
-                    Đã chuyển
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-amber-bg px-2.5 py-1 text-[11px] font-bold text-amber">
-                    Chưa chuyển
-                  </span>
-                ))}
-            </div>
-          ))}
-        </div>
+        <AttendanceList data={data} showOthers />
       </div>
+    );
+  }
+
+  return (
+    <div>
+      <PageHeader
+        back={back}
+        title={shortDate(event.eventDate)}
+        text={
+          <>
+            {event.startTime} – {event.endTime}
+            {event.note && <span className="block">{event.note}</span>}
+          </>
+        }
+      >
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold ${STATUS_BADGE[event.status]}`}
+        >
+          {STATUS_LABEL[event.status]}
+        </span>
+      </PageHeader>
+
+      {payable ? (
+        <PaymentSection
+          rows={paymentRows}
+          me={me ? (paymentRows.find((r) => r.memberId === me.id) ?? null) : null}
+          loggedIn={!!me}
+          totalLabel={formatVND(event.totalCost ?? 0)}
+          perPersonLabel={formatVND(per)}
+          headCount={data.headCount}
+          bankLine={bankLine}
+          eventId={event.id}
+        />
+      ) : (
+        <AttendanceList data={data} showOthers={false} />
+      )}
     </div>
   );
 }

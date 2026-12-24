@@ -134,3 +134,8 @@ export function voteDeadlineLabel(eventDate: string): string {
   const hour = VOTE_LOCK_TIME.replace(":00", "h");
   return `${hour} trưa ${formatDateVN(voteLockDate(eventDate))}`;
 }
+
+/** Như trên nhưng bỏ năm, dùng trên giao diện cho gọn. */
+export function voteDeadlineShort(eventDate: string): string {
+  return voteDeadlineLabel(eventDate).replace(/\/\d{4}$/, "");
+}

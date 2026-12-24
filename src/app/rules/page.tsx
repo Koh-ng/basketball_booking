@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
+
 export const metadata = {
   title: "Luật — Bóng Rổ Chủ Nhật",
 };
@@ -16,29 +18,17 @@ const RULES = [
 export default function RulesPage() {
   return (
     <div>
-      <h1 className="mb-3.5 text-[20px] font-extrabold text-ink">
-        📜 Luật của hội
-      </h1>
-      <div className="rounded-2xl border border-ink/8 bg-white p-4">
-        <ol className="flex flex-col">
-          {RULES.map((rule, i) => (
-            <li
-              key={i}
-              className="flex gap-3 border-b border-ink/6 py-3 first:pt-1 last:border-b-0 last:pb-1"
-            >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[12px] font-extrabold text-brand">
-                {i + 1}
-              </span>
-              <span className="text-[13.5px] leading-relaxed font-semibold text-ink">
-                {rule}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <p className="mt-3 text-center text-[12.5px] font-semibold text-ink/45">
-        Chơi đẹp, vui là chính 🏀
-      </p>
+      <PageHeader title="Luật của hội" text="Chơi đẹp, vui là chính." />
+      <ol>
+        {RULES.map((rule, i) => (
+          <li key={i} className="flex gap-3.5 border-b border-ink/10 py-3.5 last:border-b-0">
+            <span className="w-5 shrink-0 text-[15px] leading-relaxed font-extrabold text-brand-dark tabular-nums">
+              {i + 1}
+            </span>
+            <span className="text-[15px] leading-relaxed font-medium text-ink">{rule}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

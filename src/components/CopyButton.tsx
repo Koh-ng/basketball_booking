@@ -1,14 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "./Icon";
+import { btnPrimary, btnSmall } from "./ui";
 
 export function CopyButton({
   text,
   label,
+  primary,
   className = "",
 }: {
   text: string;
   label: string;
+  /** Nút cam, dùng khi copy là việc chính của màn hình. */
+  primary?: boolean;
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -30,11 +35,9 @@ export function CopyButton({
   };
 
   return (
-    <button
-      onClick={copy}
-      className={`rounded-[10px] bg-brand-soft px-3 py-2.5 text-[12.5px] font-bold whitespace-nowrap text-brand-dark transition hover:brightness-95 ${className}`}
-    >
-      {copied ? "✓ Đã copy!" : label}
+    <button type="button" onClick={copy} className={`${primary ? btnPrimary : btnSmall} ${className}`}>
+      <Icon name={copied ? "check" : "copy"} size={18} />
+      <span aria-live="polite">{copied ? "Đã copy" : label}</span>
     </button>
   );
 }

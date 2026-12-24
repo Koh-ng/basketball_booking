@@ -1,15 +1,19 @@
-import Link from "next/link";
+import { AdminMenu } from "@/components/AdminMenu";
+import { CollapsibleSection } from "@/components/CollapsibleSection";
+import { shortDate } from "@/components/EventHero";
+import { PageHeader } from "@/components/PageHeader";
+import { Segmented } from "@/components/Segmented";
+import { btnPlain, row } from "@/components/ui";
 import type { Event } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { listEventTransactions } from "@/lib/bankTransactions";
-import { formatDateShort, formatDateVN } from "@/lib/dates";
+import { formatDateShort } from "@/lib/dates";
 import {
   getEventVotes,
   getLatestPastEvent,
   getOutstandingDebts,
   getUpcomingEvent,
 } from "@/lib/events";
-import { countNewFeedback } from "@/lib/feedback";
 import { listHostProfiles } from "@/lib/hostProfiles";
 import { formatVND } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
@@ -27,133 +31,81 @@ export default async function AdminPage() {
     ]);
     return { data, transactions };
   };
-  const [upcoming, past, settings, hosts, newFeedbackCount, debts] =
-    await Promise.all([
-      getUpcomingEvent().then(withVotes),
-      getLatestPastEvent().then(withVotes),
-      getSettings(),
-      listHostProfiles(),
-      countNewFeedback(),
-      getOutstandingDebts(),
-    ]);
+  const [upcoming, past, settings, hosts, debts] = await Promise.all([
+    getUpcomingEvent().then(withVotes),
+    getLatestPastEvent().then(withVotes),
+    getSettings(),
+    listHostProfiles(),
+    getOutstandingDebts(),
+  ]);
+
+  const tabs = [
+    { id: "sap-toi", found: upcoming, reminders: true },
+    { id: "vua-roi", found: past, reminders: false },
+  ].flatMap(({ id, found, reminders }) =>
+    found
+      ? [
+          {
+            id,
+            label: `Buổi ${formatDateShort(found.data.event.eventDate)}`,
+            content: (
+              <EventAdminPanel
+                {...found}
+                defaultHostId={settings.defaultHostId}
+                hosts={hosts}
+                showVoteReminders={reminders}
+              />
+            ),
+          },
+        ]
+      : [],
+  );
+  // Buổi vừa rồi còn việc (chưa chốt hoặc đang thu tiền) thì mở nó trước.
+  const pastStatus = past?.data.event.status;
+  const pastNeedsWork = pastStatus === "open" || pastStatus === "settled";
 
   return (
     <div>
-      <div className="mb-3.5 flex items-center justify-between">
-        <h1 className="text-[20px] font-extrabold text-ink">Trang quản lý</h1>
-        <form action={logoutAction}>
-          <button className="text-[13px] font-bold text-ink/50 hover:text-ink">
-            Đăng xuất
-          </button>
-        </form>
-      </div>
+      <PageHeader title="Quản lý" />
+      <Segmented
+        param="buoi"
+        label="Chọn buổi"
+        initial={pastNeedsWork || !upcoming ? "vua-roi" : "sap-toi"}
+        tabs={tabs}
+      />
 
-      <nav className="mb-4 grid grid-cols-2 gap-2.5">
-        <Link
-          href="/admin/events"
-          className="rounded-xl border border-ink/12 bg-white py-2.5 text-center text-[13px] font-bold text-ink hover:bg-ink/3"
-        >
-          📅 Tất cả buổi
-        </Link>
-        <Link
-          href="/admin/members"
-          className="rounded-xl border border-ink/12 bg-white py-2.5 text-center text-[13px] font-bold text-ink hover:bg-ink/3"
-        >
-          👥 Thành viên
-        </Link>
-        <Link
-          href="/admin/hosts"
-          className="rounded-xl border border-ink/12 bg-white py-2.5 text-center text-[13px] font-bold text-ink hover:bg-ink/3"
-        >
-          🧑‍💼 Quản lý
-        </Link>
-        <Link
-          href="/admin/settings"
-          className="rounded-xl border border-ink/12 bg-white py-2.5 text-center text-[13px] font-bold text-ink hover:bg-ink/3"
-        >
-          ⚙️ Cài đặt
-        </Link>
-        <Link
-          href="/admin/feedback"
-          className="relative rounded-xl border border-ink/12 bg-white py-2.5 text-center text-[13px] font-bold text-ink hover:bg-ink/3"
-        >
-          💬 Góp ý
-          {newFeedbackCount > 0 && (
-            <span className="ml-1.5 rounded-full bg-danger px-[7px] py-[1px] text-[10.5px] font-extrabold text-white">
-              {newFeedbackCount}
-            </span>
-          )}
-        </Link>
-      </nav>
-
-      {upcoming && (
-        <div className="mb-3.5">
-          <h2 className="mb-2 text-[14.5px] font-extrabold text-ink">
-            Buổi sắp tới — {formatDateVN(upcoming.data.event.eventDate)}
-          </h2>
-          <EventAdminPanel
-            {...upcoming}
-            defaultHostId={settings.defaultHostId}
-            hosts={hosts}
-            showVoteReminders
-          />
-        </div>
-      )}
-
-      {past && (
-        <div>
-          <h2 className="mb-2 text-[14.5px] font-extrabold text-ink">
-            💸 Buổi gần nhất — {formatDateVN(past.data.event.eventDate)}
-          </h2>
-          <EventAdminPanel
-            {...past}
-            defaultHostId={settings.defaultHostId}
-            hosts={hosts}
-            showVoteReminders={false}
-          />
-        </div>
-      )}
-
-      {debts.length > 0 && (
-        <section className="mt-3.5 rounded-2xl border border-ink/8 bg-white p-4">
-          <h2 className="mb-1 text-[14.5px] font-extrabold text-ink">
-            💳 Công nợ
-          </h2>
-          <p className="mb-1.5 text-[11.5px] font-semibold text-ink/40">
-            Tiền chưa chuyển, gộp từ mọi buổi đã chốt.
-          </p>
-          {debts.map((d) => (
-            <div
-              key={d.member.id}
-              className="border-b border-ink/6 py-2 last:border-b-0"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[13.5px] font-semibold text-ink">
+      <section className="mt-8">
+        <h2 className="mb-1 text-[16px] font-extrabold text-ink">Mục khác</h2>
+        {debts.length > 0 && (
+          <CollapsibleSection
+            label="Công nợ"
+            text={`${debts.length} người, ${formatVND(debts.reduce((s, d) => s + d.total, 0))} từ mọi buổi đã chốt`}
+          >
+            {debts.map((d) => (
+              <div key={d.member.id} className={row}>
+                <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">
                   {d.member.name}
+                  <span className="block text-[13px] font-medium text-ink/65">
+                    {d.items
+                      .map((it) => `${shortDate(it.eventDate)}: ${formatVND(it.amount)}`)
+                      .join(", ")}
+                  </span>
                 </span>
-                <span className="text-[13px] font-extrabold text-danger">
+                <span className="text-[15px] font-extrabold text-danger tabular-nums">
                   {formatVND(d.total)}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11.5px] font-semibold text-ink/40">
-                {d.items
-                  .map(
-                    (it) =>
-                      `${formatDateShort(it.eventDate)}: ${formatVND(it.amount)}`,
-                  )
-                  .join(" · ")}
-              </p>
-            </div>
-          ))}
-        </section>
-      )}
+            ))}
+          </CollapsibleSection>
+        )}
+        <div className={debts.length > 0 ? "border-t border-ink/10" : ""}>
+          <AdminMenu />
+        </div>
+      </section>
 
-      <p className="mt-3.5 text-center text-[12px] font-semibold text-ink/40">
-        Cần sửa buổi cũ hơn?{" "}
-        <Link href="/admin/events" className="text-brand-dark underline">
-          Xem tất cả buổi trong lịch sử
-        </Link>
-      </p>
+      <form action={logoutAction} className="mt-5">
+        <button className={`w-full ${btnPlain}`}>Đăng xuất quản lý</button>
+      </form>
     </div>
   );
 }

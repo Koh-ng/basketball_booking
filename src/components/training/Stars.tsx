@@ -32,22 +32,22 @@ export function Stars({ stars }: { stars: Star[] }) {
               </span>
             )}
             <div className="min-w-0">
-              <h3 className="text-[14.5px] font-extrabold text-ink">
+              <h3 className="text-[15px] font-extrabold text-ink">
                 {s.name}{" "}
                 {s.legend && (
-                  <span className="ml-0.5 inline-block rounded-full bg-brand-soft px-2 py-0.5 align-middle text-[11px] font-bold text-brand-dark">
+                  <span className="ml-0.5 inline-block rounded-full bg-brand-soft px-2 py-0.5 align-middle text-[12px] font-bold text-brand-dark">
                     Huyền thoại
                   </span>
                 )}
               </h3>
-              <p className="mt-0.5 text-[13.5px] leading-relaxed font-semibold text-ink/75">
+              <p className="mt-0.5 text-[14px] leading-relaxed font-semibold text-ink/75">
                 {s.watch}
               </p>
             </div>
           </li>
         ))}
       </ul>
-      <p className="mt-1.5 px-1 text-[11.5px] leading-relaxed font-semibold text-ink/50">
+      <p className="mt-1.5 px-1 text-[12px] leading-relaxed font-semibold text-ink/65">
         Ảnh từ Wikimedia Commons, đã cắt:{" "}
         {credits.map((s, i) => (
           <span key={s.id}>

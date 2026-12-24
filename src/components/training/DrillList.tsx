@@ -8,8 +8,8 @@ import { POSITIONS, type PositionId } from "@/content/training/positions";
 
 const PLACES: { id: Drill["place"] | "all"; label: string }[] = [
   { id: "all", label: "Tất cả" },
-  { id: "home", label: "🏠 Ở nhà" },
-  { id: "hoop", label: "🏀 Cần rổ" },
+  { id: "home", label: "Ở nhà" },
+  { id: "hoop", label: "Cần rổ" },
 ];
 
 const LEVELS: { id: Drill["level"]; label: string }[] = [
@@ -54,12 +54,12 @@ export function DrillList() {
           </Choice>
         ))}
       </div>
-      <p className="mt-4 mb-2 text-[13px] font-bold text-ink/55" aria-live="polite">
+      <p className="mt-4 mb-2 text-[13px] font-bold text-ink/65" aria-live="polite">
         {shown.length > 0
           ? `${shown.length} bài tập, bấm vào bài để xem động tác 3D`
           : "Chưa có bài nào khớp, bạn thử bỏ bớt một lựa chọn."}
       </p>
-      <ul className="flex flex-col gap-2.5">
+      <ul className="flex flex-col">
         {shown.map((d) => (
           <li key={d.id}>
             <DrillCard drill={d} />
